@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quanshun Global Pharmaceutical Client Finder &amp; CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#66788a;--line:#dde5ec;--teal:#0e7c86;--teal2:#0a5c64;--amber:#b7791f;--red:#c0392b;--green:#1e8449;--chip:#e8f4f5}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--teal2)}button{cursor:pointer;font:inherit}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn:hover{background:var(--teal2)}.btn.ghost{background:#fff;color:var(--teal2);border:1px solid var(--line)}
+.btn.danger{background:var(--red)}.btn.small{padding:5px 10px;font-size:13px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+label{font-size:13px;color:var(--muted);display:block;margin:0 0 4px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+header.top{background:linear-gradient(135deg,#0a3d42,#0e7c86);color:#fff;padding:22px 0 18px}
+header.top .wrap{padding-bottom:0}
+h1{font-size:22px;margin:0 0 4px}.sub{opacity:.85;font-size:14px;margin:0}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.topbar .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.langbtn{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:5px 12px}
+.langbtn.on{background:#fff;color:#0a3d42;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(20,40,60,.05)}
+.center{max-width:520px;margin:40px auto}
+.grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .n{font-size:28px;font-weight:800}.stat .l{color:var(--muted);font-size:13px}
+.stat.warn .n{color:var(--red)}.stat.good .n{color:var(--green)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.leadrow{cursor:pointer}tr.leadrow:hover{background:#f0f7f8}
+.chip{display:inline-block;background:var(--chip);color:var(--teal2);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.high{background:#fdecea;color:var(--red)}.chip.med{background:#fef5e0;color:var(--amber)}
+.muted{color:var(--muted);font-size:13px}.err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px}
+.ok{background:#e8f7ee;color:var(--green);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px}
+.hidden{display:none!important}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.formgrid{grid-template-columns:1fr}}
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.checkgrid label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+.checkgrid input{width:auto}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:7px 14px;font-size:14px}
+@media(max-width:680px){.kv{grid-template-columns:1fr}.kv dt{font-weight:700}}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+pre.report{white-space:pre-wrap;background:#0f1c24;color:#e6f2f4;border-radius:12px;padding:16px;font-size:14px;line-height:1.55;overflow:auto}
+.rowflex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}
+code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
+.progress{height:10px;background:#e6edf2;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress>div{height:100%;background:var(--teal)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <div>
+      <h1>Quanshun Global Pharmaceutical Client Finder &amp; CRM</h1>
+      <p class="sub" id="appSub">Pharmaceutical glass vial · ampoule · oral liquid bottle clients</p>
+    </div>
+    <div class="actions">
+      <button class="langbtn" id="langEn" onclick="setLang('en')">EN</button>
+      <button class="langbtn" id="langZh" onclick="setLang('zh')">中文</button>
+      <span class="pill hidden" id="userPill"></span>
+      <button class="langbtn hidden" id="logoutBtn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section id="setupView" class="card center hidden">
+    <h2>Setup needed / 需要设置</h2>
+    <p><strong>English:</strong> This CRM is not connected yet. Open <code>index.html</code>, find
+    <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> at the top of the script, and paste
+    your free Supabase project URL and anon (publishable) key. Full steps are in <code>README_EN_ZH.md</code>.</p>
+    <p><strong>中文：</strong>此 CRM 尚未连接。请打开 <code>index.html</code>，在脚本顶部找到
+    <code>SUPABASE_URL</code> 和 <code>SUPABASE_ANON_KEY</code>，填入您免费 Supabase 项目的 URL 和
+    anon（publishable）密钥。完整步骤见 <code>README_EN_ZH.md</code>。</p>
+    <p class="muted">Never paste the service_role key. / 切勿填入 service_role 密钥。</p>
+  </section>
+
+  <section id="loginView" class="card center hidden">
+    <h2 id="loginTitle">Login</h2>
+    <p class="muted" id="loginSub">Admin and boss viewer accounts only. No public sign-up.</p>
+    <div id="loginErr" class="err hidden"></div>
+    <form id="loginForm">
+      <p><label id="emailLabel">Email</label><input id="loginEmail" type="email" required autocomplete="username"></p>
+      <p><label id="passLabel">Password</label><input id="loginPassword" type="password" required autocomplete="current-password"></p>
+      <button class="btn" style="width:100%" id="loginBtn" type="submit">Login</button>
+    </form>
+  </section>
+
+  <main id="appView" class="hidden">
+    <div id="appErr" class="err hidden"></div>
+    <div id="appOk" class="ok hidden"></div>
+    <section class="grid stats" id="statsGrid" style="margin-top:16px"></section>
+
+    <section class="card">
+      <h2 id="dailyTitle">Daily target</h2>
+      <div class="formgrid">
+        <div><div class="rowflex" style="justify-content:space-between"><span id="researchedLabel"></span><strong id="researchedNum"></strong></div>
+        <div class="progress"><div id="researchedBar" style="width:0%"></div></div></div>
+        <div><div class="rowflex" style="justify-content:space-between"><span id="contactedLabel"></span><strong id="contactedNum"></strong></div>
+        <div class="progress"><div id="contactedBar" style="width:0%"></div></div></div>
+      </div>
+      <p class="muted" id="dailyNote"></p>
+    </section>
+
+    <section class="card">
+      <div class="rowflex" style="justify-content:space-between">
+        <h2 id="leadsTitle" style="margin:0">Leads</h2>
+        <div class="rowflex">
+          <button class="btn ghost small" onclick="exportCSV()" id="csvBtn">Export CSV</button>
+          <button class="btn small hidden" id="addLeadBtn" onclick="openLeadForm()">+ Add lead</button>
+        </div>
+      </div>
+      <div class="filters" style="margin:14px 0">
+        <input id="fSearch" oninput="renderLeads()">
+        <select id="fCountry" onchange="renderLeads()"></select>
+        <select id="fProduct" onchange="renderLeads()"></select>
+        <select id="fStage" onchange="renderLeads()"></select>
+      </div>
+      <div style="overflow:auto">
+        <table><thead><tr id="leadsHead"></tr></thead><tbody id="leadsBody"></tbody></table>
+      </div>
+      <p class="muted" id="leadsCount"></p>
+    </section>
+
+    <section class="card hidden" id="detailCard"></section>
+    <section class="card hidden" id="leadFormCard"></section>
+
+    <section class="card">
+      <div class="rowflex" style="justify-content:space-between">
+        <h2 id="reportTitle" style="margin:0">Daily Boss Report</h2>
+        <div class="rowflex">
+          <button class="btn ghost small" onclick="copyReport()" id="copyBtn">Copy</button>
+          <button class="btn ghost small" onclick="downloadReport()" id="dlBtn">Download .txt</button>
+        </div>
+      </div>
+      <pre class="report" id="reportPre"></pre>
+    </section>
+
+    <section class="card">
+      <h2 id="activitiesTitle">Recent outreach activity</h2>
+      <div id="activitiesList"></div>
+    </section>
+  </main>
+</div>
+<script>
+/* ============================================================
+   CONFIG — paste your free Supabase values here (see README).
+   SUPABASE_URL:      Project Settings > API > Project URL
+   SUPABASE_ANON_KEY: Project Settings > API > anon / publishable key
+   The anon key is safe in this public file ONLY because Row Level
+   Security is enabled. NEVER paste the service_role key here.
+   ============================================================ */
+const SUPABASE_URL = "https://ioeuavvobdbzjnspazfj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ebqCrl_VYJZkyR_AcUkMhA_5yGQm4Je";
+/* ============================================================ */
+
+const STAGES = ["Researching","Verified A-PASS","Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won","Lost","Hold"];
+const PRODUCTS = ["Tubular Glass Vial","Oral Liquid Bottle","Glass Ampoule","Moulded Glass Vial","Cartridge Vial","Multiple"];
+const CHECKS = ["websiteLive","pharmaFactory","evidenceUrl","productMatch","verifiedEmail","whatsapp","linkedin","decisionMaker"];
+
+const T = {
+en:{sub:"Pharmaceutical glass vial · ampoule · oral liquid bottle clients",login:"Login",loginSub:"Admin and boss viewer accounts only. No public sign-up.",
+email:"Email",password:"Password",logout:"Logout",admin:"Admin (full edit)",viewer:"Viewer (read-only)",
+daily:"Daily target",researched:"Researched today (target 10)",contactedToday:"Contacted today (target 5)",
+dailyNote:"System: research 10 pharmaceutical factories/day, verify official-website product evidence, contact 5 A-PASS/day. Day 0 WhatsApp, Day 1 email, Day 3 follow-up, Day 7 final follow-up. Boss report daily 18:00 CST.",
+leads:"Leads",addLead:"+ Add lead",csv:"Export CSV",search:"Search company, country, product…",allCountries:"All countries",allProducts:"All products",allStages:"All stages",
+company:"Company",country:"Country",product:"Matched product",stage:"Stage",priority:"Priority",followUp:"Next follow-up",verification:"Verification",
+total:"Total leads",apass:"A-PASS verified",contacted:"Contacted",replies:"Replies",due:"Follow-ups due / overdue",ready:"A-PASS ready to contact",
+report:"Daily Boss Report (中文 + English)",copy:"Copy",download:"Download .txt",copied:"Report copied.",activities:"Recent outreach activity",noActivity:"No outreach logged yet.",
+showing:"leads shown",detail:"Lead detail",close:"Close",edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",
+logActivity:"Log outreach activity",channel:"Channel",direction:"Direction",date:"Date",summary:"Summary",result:"Result",
+nextFollow:"Next follow-up date",addActivity:"Save activity",history:"Activity history",
+confirmDelete:"Delete this lead and its activity history?",saved:"Saved.",deleted:"Deleted.",activitySaved:"Activity saved.",
+noProfile:"Your account has no profile/role yet. Ask the admin to insert your profile row (see README step 4). / 您的账户尚未设置角色。",
+readonly:"Read-only account: you can view everything, editing is disabled.",
+fields:{company:"Company",country:"Country",city:"City",company_type:"Company type",website:"Official website",whatsapp:"WhatsApp",email:"Email",linkedin:"LinkedIn",
+dm_name:"Decision maker name",dm_title:"Decision maker title",dm_linkedin:"Decision maker LinkedIn",verified_products:"Verified products (official website)",
+matched_product:"Matched Quanshun product",match_detail:"Match detail",evidence_text:"Evidence text",evidence_url:"Evidence URL",
+verification_status:"Verification status",stage:"Stage",priority:"Priority",next_action:"Next action",next_follow_up_date:"Next follow-up date",
+last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source"},
+checks:{websiteLive:"Official website live",pharmaFactory:"Pharma factory / CDMO",evidenceUrl:"Glass product evidence URL",productMatch:"Exact product match",
+verifiedEmail:"Verified email",whatsapp:"WhatsApp found",linkedin:"LinkedIn found",decisionMaker:"Decision maker found"},
+checklist:"Verification checklist"},
+zh:{sub:"医药玻璃瓶 · 安瓿 · 口服液瓶客户",login:"登录",loginSub:"仅限管理员和老板查看账户。不开放公开注册。",
+email:"邮箱",password:"密码",logout:"退出登录",admin:"管理员（可编辑）",viewer:"查看者（只读）",
+daily:"每日目标",researched:"今日调研（目标 10 家）",contactedToday:"今日联系（目标 5 家）",
+dailyNote:"工作系统：每天调研 10 家制药工厂，核实官网产品证据，联系 5 家 A-PASS 客户。第 0 天 WhatsApp，第 1 天邮件，第 3 天跟进，第 7 天最后跟进。每天 18:00（中国时间）向老板汇报。",
+leads:"客户线索",addLead:"+ 新增客户",csv:"导出 CSV",search:"搜索公司、国家、产品…",allCountries:"全部国家",allProducts:"全部产品",allStages:"全部阶段",
+company:"公司",country:"国家",product:"匹配产品",stage:"阶段",priority:"优先级",followUp:"下次跟进",verification:"核实状态",
+total:"客户总数",apass:"A-PASS 已核实",contacted:"已联系",replies:"已回复",due:"到期/逾期跟进",ready:"A-PASS 待联系",
+report:"每日老板报告（中文 + English）",copy:"复制",download:"下载 .txt",copied:"报告已复制。",activities:"最近联系记录",noActivity:"暂无联系记录。",
+showing:"条客户",detail:"客户详情",close:"关闭",edit:"编辑",del:"删除",save:"保存",cancel:"取消",
+logActivity:"记录联系",channel:"渠道",direction:"方向",date:"日期",summary:"内容",result:"结果",
+nextFollow:"下次跟进日期",addActivity:"保存记录",history:"联系历史",
+confirmDelete:"删除此客户及其联系历史？",saved:"已保存。",deleted:"已删除。",activitySaved:"记录已保存。",
+noProfile:"您的账户尚未设置角色。请管理员按 README 第 4 步添加 profile 记录。",
+readonly:"只读账户：可以查看全部内容，不能编辑。",
+fields:{company:"公司",country:"国家",city:"城市",company_type:"公司类型",website:"官方网站",whatsapp:"WhatsApp",email:"邮箱",linkedin:"LinkedIn",
+dm_name:"决策人姓名",dm_title:"决策人职位",dm_linkedin:"决策人 LinkedIn",verified_products:"已核实产品（官网）",
+matched_product:"匹配的全顺产品",match_detail:"匹配详情",evidence_text:"证据文字",evidence_url:"证据链接",
+verification_status:"核实状态",stage:"阶段",priority:"优先级",next_action:"下一步",next_follow_up_date:"下次跟进日期",
+last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源"},
+checks:{websiteLive:"官网正常",pharmaFactory:"制药工厂/CDMO",evidenceUrl:"玻璃产品证据链接",productMatch:"产品精确匹配",
+verifiedEmail:"邮箱已核实",whatsapp:"已找到 WhatsApp",linkedin:"已找到 LinkedIn",decisionMaker:"已找到决策人"},
+checklist:"核实清单"}
+};
+
+let lang = localStorage.getItem("quanshun_crm_lang") || "en";
+let sb = null, currentUser = null, profile = null, leads = [], activities = [], selectedId = null;
+
+const $ = id => document.getElementById(id);
+const t = () => T[lang];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isAdmin = () => profile && profile.role === "admin";
+function todayStr(){ return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"}); }
+function linkify(v){
+  const s = String(v ?? "").trim();
+  if(!s) return "—";
+  if(s.startsWith("http")) return '<a href="'+esc(s)+'" target="_blank" rel="noopener">'+esc(s)+'</a>';
+  return esc(s);
+}
+function showErr(id,msg){ const e=$(id); e.textContent=msg; e.classList.toggle("hidden",!msg); }
+function flash(msg){ const e=$("appOk"); e.textContent=msg; e.classList.remove("hidden"); setTimeout(()=>e.classList.add("hidden"),3000); }
+
+function setLang(l){
+  lang=l; localStorage.setItem("quanshun_crm_lang",l);
+  $("langEn").classList.toggle("on",l==="en");
+  $("langZh").classList.toggle("on",l==="zh");
+  document.documentElement.lang = l==="zh" ? "zh-CN" : "en";
+  applyI18n();
+  if(currentUser) renderAll();
+}
+function applyI18n(){
+  const x=t();
+  $("appSub").textContent=x.sub;
+  $("loginTitle").textContent=x.login; $("loginSub").textContent=x.loginSub;
+  $("emailLabel").textContent=x.email; $("passLabel").textContent=x.password; $("loginBtn").textContent=x.login;
+  $("logoutBtn").textContent=x.logout;
+  $("dailyTitle").textContent=x.daily; $("researchedLabel").textContent=x.researched;
+  $("contactedLabel").textContent=x.contactedToday; $("dailyNote").textContent=x.dailyNote;
+  $("leadsTitle").textContent=x.leads; $("addLeadBtn").textContent=x.addLead; $("csvBtn").textContent=x.csv;
+  $("fSearch").placeholder=x.search;
+  $("reportTitle").textContent=x.report; $("copyBtn").textContent=x.copy; $("dlBtn").textContent=x.download;
+  $("activitiesTitle").textContent=x.activities;
+  if(profile) $("userPill").textContent = profile.email+" · "+(isAdmin()?x.admin:x.viewer);
+}
+
+async function init(){
+  setLang(lang);
+  if(!SUPABASE_URL.startsWith("http") || SUPABASE_ANON_KEY.startsWith("PASTE_")){
+    $("setupView").classList.remove("hidden"); return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data } = await sb.auth.getSession();
+  await handleSession(data.session);
+  sb.auth.onAuthStateChange(async (_e, session)=>{ await handleSession(session); });
+}
+async function handleSession(session){
+  if(!session){
+    currentUser=null; profile=null;
+    $("loginView").classList.remove("hidden");
+    $("appView").classList.add("hidden");
+    $("userPill").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    return;
+  }
+  currentUser = session.user;
+  const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+  if(error || !data){
+    $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+    showErr("appErr", t().noProfile);
+    $("userPill").textContent = currentUser.email;
+    $("userPill").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    return;
+  }
+  profile = data;
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("userPill").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  $("addLeadBtn").classList.toggle("hidden", !isAdmin());
+  applyI18n();
+  if(!isAdmin()) flash(t().readonly);
+  await loadData();
+}
+async function loadData(){
+  const [l,a] = await Promise.all([
+    sb.from("leads").select("*").order("display_order",{ascending:true}).order("created_at",{ascending:true}),
+    sb.from("activities").select("*").order("activity_date",{ascending:false}).order("created_at",{ascending:false})
+  ]);
+  if(l.error){ showErr("appErr", l.error.message); return; }
+  if(a.error){ showErr("appErr", a.error.message); return; }
+  leads = l.data || []; activities = a.data || [];
+  showErr("appErr","");
+  renderAll();
+}
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault(); showErr("loginErr","");
+  const { error } = await sb.auth.signInWithPassword({
+    email: $("loginEmail").value.trim(), password: $("loginPassword").value
+  });
+  if(error) showErr("loginErr", error.message);
+});
+async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+
+function renderAll(){ renderStats(); renderFilters(); renderLeads(); renderReport(); renderActivities();
+  if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
+
+function renderStats(){
+  const today=todayStr(), x=t();
+  const contactedStages=["Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won"];
+  const stats=[
+    [x.total, leads.length, ""],
+    [x.apass, leads.filter(l=>String(l.verification_status).startsWith("A-PASS")).length, "good"],
+    [x.ready, leads.filter(l=>l.stage==="Verified A-PASS").length, ""],
+    [x.contacted, leads.filter(l=>contactedStages.includes(l.stage)).length, ""],
+    [x.replies, leads.filter(l=>["Replied","Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).length, "good"],
+    [x.due, leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage)).length, "warn"]
+  ];
+  $("statsGrid").innerHTML = stats.map(s=>'<div class="stat '+s[2]+'"><div class="n">'+s[1]+'</div><div class="l">'+esc(s[0])+'</div></div>').join("");
+  const researchedToday = leads.filter(l=>l.researched_on===today).length;
+  const contactedToday = new Set(activities.filter(a=>a.activity_date===today && a.direction==="Outbound").map(a=>a.lead_id)).size;
+  $("researchedNum").textContent = researchedToday+" / 10";
+  $("contactedNum").textContent = contactedToday+" / 5";
+  $("researchedBar").style.width = Math.min(100, researchedToday*10)+"%";
+  $("contactedBar").style.width = Math.min(100, contactedToday*20)+"%";
+}
+function fillSelect(id, values, allLabel){
+  const el=$(id), cur=el.value;
+  el.innerHTML = '<option value="">'+esc(allLabel)+'</option>' + values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+  if(values.includes(cur)) el.value=cur;
+}
+function renderFilters(){
+  const x=t();
+  fillSelect("fCountry", [...new Set(leads.map(l=>l.country).filter(Boolean))].sort(), x.allCountries);
+  fillSelect("fProduct", PRODUCTS, x.allProducts);
+  fillSelect("fStage", STAGES, x.allStages);
+}
+function filteredLeads(){
+  const q=$("fSearch").value.trim().toLowerCase(), c=$("fCountry").value, p=$("fProduct").value, s=$("fStage").value;
+  return leads.filter(l=>{
+    if(c && l.country!==c) return false;
+    if(p && l.matched_product!==p) return false;
+    if(s && l.stage!==s) return false;
+    if(q && !JSON.stringify(l).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderLeads(){
+  const x=t(), rows=filteredLeads(), today=todayStr();
+  $("leadsHead").innerHTML=[x.company,x.country,x.product,x.verification,x.stage,x.priority,x.followUp]
+    .map(h=>"<th>"+esc(h)+"</th>").join("");
+  $("leadsBody").innerHTML = rows.map(l=>{
+    const overdue = l.next_follow_up_date && l.next_follow_up_date<today;
+    const pchip = l.priority==="High"?"chip high":(l.priority==="Medium"?"chip med":"chip");
+    return '<tr class="leadrow" onclick="renderDetail(\''+l.id+'\')">'+
+      "<td><strong>"+esc(l.company)+"</strong><br><span class='muted'>"+esc(l.city)+"</span></td>"+
+      "<td>"+esc(l.country)+"</td><td>"+esc(l.matched_product)+"<br><span class='muted'>"+esc(l.match_detail)+"</span></td>"+
+      "<td>"+esc(l.verification_status)+"</td><td><span class='chip'>"+esc(l.stage)+"</span></td>"+
+      "<td><span class='"+pchip+"'>"+esc(l.priority)+"</span></td>"+
+      "<td"+(overdue?" style='color:var(--red);font-weight:700'":"")+">"+esc(l.next_follow_up_date||"—")+"</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="muted">—</td></tr>';
+  $("leadsCount").textContent = rows.length+" "+x.showing+" · "+leads.length+" total";
+}
+function checklistHtml(l){
+  const cl=l.checklist||{};
+  return CHECKS.map(k=>'<div>'+(cl[k]?"✅":"⬜")+" "+esc(t().checks[k])+"</div>").join("");
+}
+function renderDetail(id){
+  selectedId=id;
+  const l=leads.find(v=>v.id===id); if(!l) return;
+  const x=t(), f=x.fields;
+  const keys=["company","country","city","company_type","website","whatsapp","email","linkedin","dm_name","dm_title","dm_linkedin",
+    "verified_products","matched_product","match_detail","evidence_text","evidence_url","verification_status","stage","priority",
+    "next_action","next_follow_up_date","last_contacted_date","researched_on","source","notes"];
+  const acts=activities.filter(a=>a.lead_id===id);
+  let html='<div class="rowflex" style="justify-content:space-between"><h2 style="margin:0">'+esc(l.company)+'</h2><div class="rowflex">';
+  if(isAdmin()){
+    html+='<button class="btn ghost small" onclick="openLeadForm(\''+l.id+'\')">'+esc(x.edit)+'</button>';
+    html+='<button class="btn danger small" onclick="deleteLead(\''+l.id+'\')">'+esc(x.del)+'</button>';
+  }
+  html+='<button class="btn ghost small" onclick="closeDetail()">'+esc(x.close)+'</button></div></div>';
+  html+='<dl class="kv" style="margin-top:14px">'+keys.map(k=>
+    "<dt>"+esc(f[k])+"</dt><dd>"+linkify(l[k])+"</dd>").join("")+"</dl>";
+  html+="<h3>"+esc(x.checklist)+"</h3><div class='checkgrid'>"+checklistHtml(l)+"</div>";
+  html+="<h3>"+esc(x.history)+"</h3>"+(acts.length?acts.map(activityHtml).join(""):'<p class="muted">'+esc(x.noActivity)+"</p>");
+  if(isAdmin()){
+    html+="<h3>"+esc(x.logActivity)+"</h3>"+
+    '<form id="activityForm"><div class="formgrid">'+
+    '<div><label>'+esc(x.date)+'</label><input type="date" id="aDate" value="'+todayStr()+'" required></div>'+
+    '<div><label>'+esc(x.channel)+'</label><select id="aChannel"><option>WhatsApp</option><option>Email</option><option>LinkedIn</option><option>Call</option><option>Other</option></select></div>'+
+    '<div><label>'+esc(x.direction)+'</label><select id="aDirection"><option>Outbound</option><option>Inbound</option></select></div>'+
+    '<div><label>'+esc(x.stage)+'</label><select id="aStage">'+STAGES.map(s=>'<option'+(s===l.stage?" selected":"")+">"+s+"</option>").join("")+"</select></div>"+
+    '<div><label>'+esc(x.summary)+'</label><input id="aSummary" required></div>'+
+    '<div><label>'+esc(x.result)+'</label><input id="aResult"></div>'+
+    '<div><label>'+esc(x.nextFollow)+'</label><input type="date" id="aNext"></div>'+
+    "</div><p class='rowflex' style='margin-top:12px'>"+
+    '<button type="button" class="btn ghost small" onclick="quickFollow(1)">+1d Email</button>'+
+    '<button type="button" class="btn ghost small" onclick="quickFollow(3)">+3d</button>'+
+    '<button type="button" class="btn ghost small" onclick="quickFollow(7)">+7d</button>'+
+    '<button class="btn small" type="submit">'+esc(x.addActivity)+"</button></p></form>";
+  }
+  const card=$("detailCard");
+  card.innerHTML=html; card.classList.remove("hidden");
+  card.scrollIntoView({behavior:"smooth",block:"start"});
+  const form=$("activityForm");
+  if(form) form.addEventListener("submit", ev=>{ ev.preventDefault(); saveActivity(l.id); });
+}
+function closeDetail(){ selectedId=null; $("detailCard").classList.add("hidden"); }
+function quickFollow(days){
+  const d=new Date(); d.setDate(d.getDate()+days);
+  $("aNext").value=d.toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"});
+}
+function activityHtml(a){
+  const lead=leads.find(l=>l.id===a.lead_id);
+  return '<div style="border-bottom:1px solid var(--line);padding:9px 0"><strong>'+esc(lead?lead.company:"")+
+    '</strong> <span class="chip">'+esc(a.channel)+'</span> <span class="muted">'+esc(a.activity_date)+" · "+esc(a.direction)+
+    (a.created_by?" · "+esc(a.created_by):"")+"</span><br>"+esc(a.summary)+
+    (a.result?'<br><span class="muted">'+esc(a.result)+"</span>":"")+
+    (a.next_follow_up_date?'<br><span class="muted">→ '+esc(a.next_follow_up_date)+"</span>":"")+"</div>";
+}
+function renderActivities(){
+  $("activitiesList").innerHTML = activities.slice(0,30).map(activityHtml).join("") ||
+    '<p class="muted">'+esc(t().noActivity)+"</p>";
+}
+
+const FORM_FIELDS=[
+ ["company","text",1],["country","text",1],["city","text"],["company_type","text"],
+ ["website","url"],["whatsapp","text"],["email","text"],["linkedin","text"],
+ ["dm_name","text"],["dm_title","text"],["dm_linkedin","text"],
+ ["verified_products","textarea"],["matched_product","product"],["match_detail","textarea"],
+ ["evidence_text","textarea"],["evidence_url","url"],["verification_status","text"],
+ ["stage","stage"],["priority","priority"],["next_action","textarea"],
+ ["next_follow_up_date","date"],["last_contacted_date","date"],["researched_on","date"],
+ ["source","text"],["notes","textarea"]
+];
+function openLeadForm(id){
+  if(!isAdmin()) return;
+  const l = id ? leads.find(v=>v.id===id) : {stage:"Researching",priority:"Medium",verification_status:"Researching",researched_on:todayStr(),checklist:{}};
+  const x=t(), f=x.fields;
+  let html="<h2>"+(id?esc(x.edit):esc(x.addLead))+"</h2><form id='leadForm'><div class='formgrid'>";
+  for(const [k,type,req] of FORM_FIELDS){
+    const v=esc(l[k]??"");
+    html+="<div><label>"+esc(f[k])+(req?" *":"")+"</label>";
+    if(type==="textarea") html+='<textarea id="lf_'+k+'" rows="2">'+v+"</textarea>";
+    else if(type==="product") html+='<select id="lf_'+k+'">'+PRODUCTS.map(p=>'<option'+(p===l[k]?" selected":"")+">"+p+"</option>").join("")+"</select>";
+    else if(type==="stage") html+='<select id="lf_'+k+'">'+STAGES.map(p=>'<option'+(p===l[k]?" selected":"")+">"+p+"</option>").join("")+"</select>";
+    else if(type==="priority") html+='<select id="lf_'+k+'">'+["High","Medium","Low"].map(p=>'<option'+(p===l[k]?" selected":"")+">"+p+"</option>").join("")+"</select>";
+    else html+='<input id="lf_'+k+'" type="'+type+'" value="'+v+'"'+(req?" required":"")+">";
+    html+="</div>";
+  }
+  html+="</div><h3>"+esc(x.checklist)+"</h3><div class='checkgrid'>"+
+    CHECKS.map(k=>'<label><input type="checkbox" id="lc_'+k+'"'+((l.checklist||{})[k]?" checked":"")+"> "+esc(x.checks[k])+"</label>").join("")+
+    "</div><p class='rowflex' style='margin-top:16px'><button class='btn' type='submit'>"+esc(x.save)+
+    "</button><button class='btn ghost' type='button' onclick='closeLeadForm()'>"+esc(x.cancel)+"</button></p></form>";
+  const card=$("leadFormCard");
+  card.innerHTML=html; card.classList.remove("hidden");
+  card.scrollIntoView({behavior:"smooth",block:"start"});
+  $("leadForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    const payload={checklist:{}};
+    for(const [k,type] of FORM_FIELDS){
+      let v=$("lf_"+k).value.trim();
+      payload[k]= (type==="date" && !v) ? null : v;
+    }
+    for(const k of CHECKS) payload.checklist[k]=$("lc_"+k).checked;
+    const res = id ? await sb.from("leads").update(payload).eq("id",id)
+                   : await sb.from("leads").insert(payload);
+    if(res.error){ showErr("appErr",res.error.message); return; }
+    closeLeadForm(); flash(t().saved); await loadData();
+  });
+}
+function closeLeadForm(){ $("leadFormCard").classList.add("hidden"); $("leadFormCard").innerHTML=""; }
+async function deleteLead(id){
+  if(!isAdmin() || !confirm(t().confirmDelete)) return;
+  const { error } = await sb.from("leads").delete().eq("id",id);
+  if(error){ showErr("appErr",error.message); return; }
+  closeDetail(); flash(t().deleted); await loadData();
+}
+async function saveActivity(leadId){
+  const payload={
+    lead_id:leadId, activity_date:$("aDate").value, channel:$("aChannel").value,
+    direction:$("aDirection").value, summary:$("aSummary").value.trim(),
+    result:$("aResult").value.trim(), next_follow_up_date:$("aNext").value||null,
+    created_by:profile.email
+  };
+  const { error } = await sb.from("activities").insert(payload);
+  if(error){ showErr("appErr",error.message); return; }
+  const leadUpdate={stage:$("aStage").value};
+  if(payload.direction==="Outbound") leadUpdate.last_contacted_date=payload.activity_date;
+  if(payload.next_follow_up_date) leadUpdate.next_follow_up_date=payload.next_follow_up_date;
+  const up = await sb.from("leads").update(leadUpdate).eq("id",leadId);
+  if(up.error){ showErr("appErr",up.error.message); return; }
+  flash(t().activitySaved); await loadData(); renderDetail(leadId);
+}
+
+function buildReport(){
+  const today=todayStr();
+  const researched=leads.filter(l=>l.researched_on===today);
+  const todayActs=activities.filter(a=>a.activity_date===today);
+  const contactedIds=[...new Set(todayActs.filter(a=>a.direction==="Outbound").map(a=>a.lead_id))];
+  const replies=todayActs.filter(a=>a.direction==="Inbound");
+  const due=leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage));
+  const ready=leads.filter(l=>l.stage==="Verified A-PASS");
+  const name=id=>{const l=leads.find(v=>v.id===id);return l?l.company+" ("+l.country+")":"";};
+  const lines=[];
+  lines.push("【全顺医药客户开发日报】"+today);
+  lines.push("今日调研："+researched.length+" / 10 家");
+  researched.forEach(l=>lines.push("  - "+l.company+"（"+l.country+"）— "+l.matched_product+" — "+l.verification_status));
+  lines.push("今日联系："+contactedIds.length+" / 5 家");
+  contactedIds.forEach(id=>lines.push("  - "+name(id)));
+  lines.push("今日回复："+replies.length+" 条");
+  replies.forEach(a=>lines.push("  - "+name(a.lead_id)+"："+a.summary));
+  lines.push("到期/逾期跟进："+due.length+" 家");
+  due.forEach(l=>lines.push("  - "+l.company+"（"+l.country+"）— "+l.next_follow_up_date+" — "+(l.next_action||"")));
+  lines.push("A-PASS 待联系："+ready.length+" 家；客户总数："+leads.length+" 家");
+  lines.push("明日计划：调研 10 家制药工厂，核实官网玻璃产品证据，联系 5 家 A-PASS 客户。");
+  lines.push("");
+  lines.push("[Quanshun Pharmaceutical Client Development — Daily Report] "+today);
+  lines.push("Researched today: "+researched.length+" / 10");
+  researched.forEach(l=>lines.push("  - "+l.company+" ("+l.country+") — "+l.matched_product+" — "+l.verification_status));
+  lines.push("Contacted today: "+contactedIds.length+" / 5");
+  contactedIds.forEach(id=>lines.push("  - "+name(id)));
+  lines.push("Replies today: "+replies.length);
+  replies.forEach(a=>lines.push("  - "+name(a.lead_id)+": "+a.summary));
+  lines.push("Follow-ups due/overdue: "+due.length);
+  due.forEach(l=>lines.push("  - "+l.company+" ("+l.country+") — "+l.next_follow_up_date+" — "+(l.next_action||"")));
+  lines.push("A-PASS ready to contact: "+ready.length+"; total leads: "+leads.length);
+  lines.push("Tomorrow: research 10 pharma factories, verify official-website glass evidence, contact 5 A-PASS clients.");
+  return lines.join("\n");
+}
+function renderReport(){ $("reportPre").textContent=buildReport(); }
+async function copyReport(){
+  try{ await navigator.clipboard.writeText(buildReport()); flash(t().copied); }
+  catch(e){ showErr("appErr", String(e)); }
+}
+function download(name, content, type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function downloadReport(){ download("Quanshun_Daily_Boss_Report_"+todayStr()+".txt", buildReport(), "text/plain;charset=utf-8"); }
+function exportCSV(){
+  const cols=["company","country","city","company_type","website","whatsapp","email","linkedin","dm_name","dm_title","dm_linkedin",
+    "verified_products","matched_product","match_detail","evidence_text","evidence_url","verification_status","stage","priority",
+    "next_action","next_follow_up_date","last_contacted_date","researched_on","source","notes"];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv="\ufeff"+cols.join(",")+"\n"+leads.map(l=>cols.map(c=>q(l[c])).join(",")).join("\n");
+  download("quanshun_leads_"+todayStr()+".csv", csv, "text/csv;charset=utf-8");
+}
+
+init();
+</script>
+</body>
+</html>
