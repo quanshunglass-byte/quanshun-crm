@@ -111,6 +111,12 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
     </section>
 
     <section class="card">
+      <h2 id="timingTitle">Outreach timing by country</h2>
+      <p class="muted" id="timingNote"></p>
+      <div id="timingList"></div>
+    </section>
+
+    <section class="card">
       <div class="rowflex" style="justify-content:space-between">
         <h2 id="leadsTitle" style="margin:0">Leads</h2>
         <div class="rowflex">
@@ -145,6 +151,13 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
     </section>
 
     <section class="card">
+      <h2 id="channelTitle">WhatsApp + Email Report</h2>
+      <p class="muted" id="channelNote"></p>
+      <div id="channelStats" class="rowflex" style="margin:10px 0"></div>
+      <div style="overflow:auto"><table><thead><tr id="channelHead"></tr></thead><tbody id="channelBody"></tbody></table></div>
+    </section>
+
+    <section class="card">
       <h2 id="activitiesTitle">Recent outreach activity</h2>
       <div id="activitiesList"></div>
     </section>
@@ -172,7 +185,7 @@ email:"Email",password:"Password",logout:"Logout",admin:"Admin (full edit)",view
 daily:"Daily target",researched:"Researched today (target 10)",contactedToday:"Contacted today (target 5)",
 dailyNote:"System: research 10 pharmaceutical factories/day, verify official-website product evidence, contact 5 A-PASS/day. Day 0 WhatsApp, Day 1 email, Day 3 follow-up, Day 7 final follow-up. Boss report daily 18:00 CST.",
 leads:"Leads",addLead:"+ Add lead",csv:"Export CSV",search:"Search company, country, product…",allCountries:"All countries",allProducts:"All products",allStages:"All stages",
-company:"Company",country:"Country",product:"Matched product",stage:"Stage",priority:"Priority",followUp:"Next follow-up",verification:"Verification",
+company:"Company",country:"Country",product:"Matched product",stage:"Stage",priority:"Priority",followUp:"Next follow-up",verification:"Verification",contact:"Contact (WhatsApp / Email)",lastContacted:"Last contacted",timing:"Outreach timing by country (live local time)",timingNote:"Green = business hours, contact now. Yellow = early/late, message may wait. Grey = night, wait for their morning. Stage filter is cumulative: Contacted includes Replied and Catalog Sent; Replied includes Catalog Sent onward.",nowGood:"Contact now",nowOk:"Early / late",nowNight:"Night - wait",localTime:"local",readyCount:"ready",
 total:"Total leads",apass:"A-PASS verified",contacted:"Contacted",replies:"Replies",due:"Follow-ups due / overdue",ready:"A-PASS ready to contact",
 report:"Daily Boss Report (中文 + English)",copy:"Copy",download:"Download .txt",copied:"Report copied.",activities:"Recent outreach activity",noActivity:"No outreach logged yet.",
 showing:"leads shown",detail:"Lead detail",close:"Close",edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",
@@ -185,16 +198,16 @@ fields:{company:"Company",country:"Country",city:"City",company_type:"Company ty
 dm_name:"Decision maker name",dm_title:"Decision maker title",dm_linkedin:"Decision maker LinkedIn",verified_products:"Verified products (official website)",
 matched_product:"Matched Quanshun product",match_detail:"Match detail",evidence_text:"Evidence text",evidence_url:"Evidence URL",
 verification_status:"Verification status",stage:"Stage",priority:"Priority",next_action:"Next action",next_follow_up_date:"Next follow-up date",
-last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source"},
+last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source",whatsapp_status:"WhatsApp status",email_status:"Email status",brevo_campaign:"Brevo campaign",brevo_delivered:"Brevo delivered",brevo_opened:"Brevo opened",brevo_clicked:"Brevo clicked",brevo_bounced:"Brevo bounced"},
 checks:{websiteLive:"Official website live",pharmaFactory:"Pharma factory / CDMO",evidenceUrl:"Glass product evidence URL",productMatch:"Exact product match",
 verifiedEmail:"Verified email",whatsapp:"WhatsApp found",linkedin:"LinkedIn found",decisionMaker:"Decision maker found"},
-checklist:"Verification checklist"},
+checklist:"Verification checklist",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
 zh:{sub:"医药玻璃瓶 · 安瓿 · 口服液瓶客户",login:"登录",loginSub:"仅限管理员和老板查看账户。不开放公开注册。",
 email:"邮箱",password:"密码",logout:"退出登录",admin:"管理员（可编辑）",viewer:"查看者（只读）",
 daily:"每日目标",researched:"今日调研（目标 10 家）",contactedToday:"今日联系（目标 5 家）",
 dailyNote:"工作系统：每天调研 10 家制药工厂，核实官网产品证据，联系 5 家 A-PASS 客户。第 0 天 WhatsApp，第 1 天邮件，第 3 天跟进，第 7 天最后跟进。每天 18:00（中国时间）向老板汇报。",
 leads:"客户线索",addLead:"+ 新增客户",csv:"导出 CSV",search:"搜索公司、国家、产品…",allCountries:"全部国家",allProducts:"全部产品",allStages:"全部阶段",
-company:"公司",country:"国家",product:"匹配产品",stage:"阶段",priority:"优先级",followUp:"下次跟进",verification:"核实状态",
+company:"公司",country:"国家",product:"匹配产品",stage:"阶段",priority:"优先级",followUp:"下次跟进",verification:"核实状态",contact:"联系方式（WhatsApp / 邮箱）",lastContacted:"上次联系",timing:"各国家联系时机（当地实时时间）",timingNote:"绿色 = 工作时间，现在联系。黄色 = 较早/较晚，消息可能稍后回复。灰色 = 夜间，等对方早上。阶段筛选为累计：已联系包含已回复和已发目录；已回复包含已发目录及以后。",nowGood:"现在联系",nowOk:"较早/较晚",nowNight:"夜间-等待",localTime:"当地",readyCount:"待联系",
 total:"客户总数",apass:"A-PASS 已核实",contacted:"已联系",replies:"已回复",due:"到期/逾期跟进",ready:"A-PASS 待联系",
 report:"每日老板报告（中文 + English）",copy:"复制",download:"下载 .txt",copied:"报告已复制。",activities:"最近联系记录",noActivity:"暂无联系记录。",
 showing:"条客户",detail:"客户详情",close:"关闭",edit:"编辑",del:"删除",save:"保存",cancel:"取消",
@@ -207,10 +220,10 @@ fields:{company:"公司",country:"国家",city:"城市",company_type:"公司类�
 dm_name:"决策人姓名",dm_title:"决策人职位",dm_linkedin:"决策人 LinkedIn",verified_products:"已核实产品（官网）",
 matched_product:"匹配的全顺产品",match_detail:"匹配详情",evidence_text:"证据文字",evidence_url:"证据链接",
 verification_status:"核实状态",stage:"阶段",priority:"优先级",next_action:"下一步",next_follow_up_date:"下次跟进日期",
-last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源"},
+last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源",whatsapp_status:"WhatsApp 状态",email_status:"邮件状态",brevo_campaign:"Brevo 活动",brevo_delivered:"Brevo 已送达",brevo_opened:"Brevo 已打开",brevo_clicked:"Brevo 已点击",brevo_bounced:"Brevo 退信"},
 checks:{websiteLive:"官网正常",pharmaFactory:"制药工厂/CDMO",evidenceUrl:"玻璃产品证据链接",productMatch:"产品精确匹配",
 verifiedEmail:"邮箱已核实",whatsapp:"已找到 WhatsApp",linkedin:"已找到 LinkedIn",decisionMaker:"已找到决策人"},
-checklist:"核实清单"}
+checklist:"核实清单",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
 };
 
 let lang = localStorage.getItem("quanshun_crm_lang") || "en";
@@ -244,7 +257,7 @@ function applyI18n(){
   $("loginTitle").textContent=x.login; $("loginSub").textContent=x.loginSub;
   $("emailLabel").textContent=x.email; $("passLabel").textContent=x.password; $("loginBtn").textContent=x.login;
   $("logoutBtn").textContent=x.logout;
-  $("dailyTitle").textContent=x.daily; $("researchedLabel").textContent=x.researched;
+  $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("channelTitle")){$("channelTitle").textContent=x.channelReport; $("channelNote").textContent=x.channelNote;} $("researchedLabel").textContent=x.researched;
   $("contactedLabel").textContent=x.contactedToday; $("dailyNote").textContent=x.dailyNote;
   $("leadsTitle").textContent=x.leads; $("addLeadBtn").textContent=x.addLead; $("csvBtn").textContent=x.csv;
   $("fSearch").placeholder=x.search;
@@ -308,27 +321,46 @@ $("loginForm").addEventListener("submit", async e=>{
 });
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
-function renderAll(){ renderStats(); renderFilters(); renderLeads(); renderReport(); renderActivities();
+function renderAll(){ renderStats(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderReport(); renderActivities();
   if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
 
 function renderStats(){
   const today=todayStr(), x=t();
   const contactedStages=["Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won"];
+  const humanReplyIds=new Set(activities.filter(a=>a.direction==="Inbound"&&!/auto/i.test(a.summary+" "+a.result)).map(a=>a.lead_id));
   const stats=[
     [x.total, leads.length, ""],
     [x.apass, leads.filter(l=>String(l.verification_status).startsWith("A-PASS")).length, "good"],
     [x.ready, leads.filter(l=>l.stage==="Verified A-PASS").length, ""],
     [x.contacted, leads.filter(l=>contactedStages.includes(l.stage)).length, ""],
-    [x.replies, leads.filter(l=>["Replied","Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).length, "good"],
+    [x.replies, leads.filter(l=>humanReplyIds.has(l.id)||["Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).length, "good"],
     [x.due, leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage)).length, "warn"]
   ];
   $("statsGrid").innerHTML = stats.map(s=>'<div class="stat '+s[2]+'"><div class="n">'+s[1]+'</div><div class="l">'+esc(s[0])+'</div></div>').join("");
   const researchedToday = leads.filter(l=>l.researched_on===today).length;
-  const contactedToday = new Set(activities.filter(a=>a.activity_date===today && a.direction==="Outbound").map(a=>a.lead_id)).size;
+  const contactedToday = new Set([...activities.filter(a=>a.activity_date===today && a.direction==="Outbound").map(a=>a.lead_id), ...leads.filter(l=>l.last_contacted_date===today).map(l=>l.id)]).size;
   $("researchedNum").textContent = researchedToday+" / 10";
   $("contactedNum").textContent = contactedToday+" / 5";
   $("researchedBar").style.width = Math.min(100, researchedToday*10)+"%";
   $("contactedBar").style.width = Math.min(100, contactedToday*20)+"%";
+}
+const COUNTRY_TZ={"India":"Asia/Kolkata","Pakistan":"Asia/Karachi","Philippines":"Asia/Manila","Argentina":"America/Argentina/Buenos_Aires","Guatemala":"America/Guatemala","Peru":"America/Lima","China":"Asia/Shanghai","Mexico":"America/Mexico_City","Brazil":"America/Sao_Paulo","Vietnam":"Asia/Ho_Chi_Minh","Indonesia":"Asia/Jakarta","Egypt":"Africa/Cairo","Nigeria":"Africa/Lagos"};
+function renderTiming(){
+  const el=$("timingList"); if(!el) return; const x=t();
+  const countries=[...new Set(leads.map(l=>l.country).filter(Boolean))];
+  el.innerHTML=countries.map(c=>{
+    const tz=COUNTRY_TZ[c]||"Asia/Shanghai";
+    let hh=0, label="";
+    try{ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).format(new Date());
+      label=parts; hh=parseInt(parts.slice(4,6),10); if(isNaN(hh)) hh=parseInt(parts,10);
+    }catch(e){ label=""; }
+    const good=hh>=9&&hh<18, ok=(hh>=8&&hh<9)||(hh>=18&&hh<20);
+    const chip=good?"chip high":(ok?"chip med":"chip");
+    const word=good?x.nowGood:(ok?x.nowOk:x.nowNight);
+    const ready=leads.filter(l=>l.country===c&&l.stage==="Verified A-PASS").length;
+    const names=leads.filter(l=>l.country===c).map(l=>l.company+" ("+l.stage+")").join(", ");
+    return '<div style="border-bottom:1px solid var(--line);padding:9px 0"><strong>'+esc(c)+'</strong> <span class="muted">'+esc(label)+" "+esc(x.localTime)+'</span> <span class="'+chip+'">'+esc(word)+'</span> <span class="muted">'+ready+" "+esc(x.readyCount)+'</span><br><span class="muted">'+esc(names)+"</span></div>";
+  }).join("");
 }
 function fillSelect(id, values, allLabel){
   const el=$(id), cur=el.value;
@@ -346,14 +378,18 @@ function filteredLeads(){
   return leads.filter(l=>{
     if(c && l.country!==c) return false;
     if(p && l.matched_product!==p) return false;
-    if(s && l.stage!==s) return false;
+    if(s){
+      const pipe=["Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won"];
+      if(pipe.includes(s)){ if(!pipe.includes(l.stage) || pipe.indexOf(l.stage)<pipe.indexOf(s)) return false; }
+      else if(l.stage!==s) return false;
+    }
     if(q && !JSON.stringify(l).toLowerCase().includes(q)) return false;
     return true;
   });
 }
 function renderLeads(){
   const x=t(), rows=filteredLeads(), today=todayStr();
-  $("leadsHead").innerHTML=[x.company,x.country,x.product,x.verification,x.stage,x.priority,x.followUp]
+  $("leadsHead").innerHTML=[x.company,x.country,x.product,x.contact,x.verification,x.stage,x.priority,x.lastContacted,x.followUp]
     .map(h=>"<th>"+esc(h)+"</th>").join("");
   $("leadsBody").innerHTML = rows.map(l=>{
     const overdue = l.next_follow_up_date && l.next_follow_up_date<today;
@@ -361,10 +397,12 @@ function renderLeads(){
     return '<tr class="leadrow" onclick="renderDetail(\''+l.id+'\')">'+
       "<td><strong>"+esc(l.company)+"</strong><br><span class='muted'>"+esc(l.city)+"</span></td>"+
       "<td>"+esc(l.country)+"</td><td>"+esc(l.matched_product)+"<br><span class='muted'>"+esc(l.match_detail)+"</span></td>"+
+      "<td>"+esc(l.whatsapp||"—")+"<br><span class='muted'>"+esc(l.email||"—")+"</span></td>"+
       "<td>"+esc(l.verification_status)+"</td><td><span class='chip'>"+esc(l.stage)+"</span></td>"+
       "<td><span class='"+pchip+"'>"+esc(l.priority)+"</span></td>"+
+      "<td>"+esc(l.last_contacted_date||"—")+"</td>"+
       "<td"+(overdue?" style='color:var(--red);font-weight:700'":"")+">"+esc(l.next_follow_up_date||"—")+"</td></tr>";
-  }).join("") || '<tr><td colspan="7" class="muted">—</td></tr>';
+  }).join("") || '<tr><td colspan="9" class="muted">—</td></tr>';
   $("leadsCount").textContent = rows.length+" "+x.showing+" · "+leads.length+" total";
 }
 function checklistHtml(l){
@@ -377,7 +415,7 @@ function renderDetail(id){
   const x=t(), f=x.fields;
   const keys=["company","country","city","company_type","website","whatsapp","email","linkedin","dm_name","dm_title","dm_linkedin",
     "verified_products","matched_product","match_detail","evidence_text","evidence_url","verification_status","stage","priority",
-    "next_action","next_follow_up_date","last_contacted_date","researched_on","source","notes"];
+    "next_action","next_follow_up_date","last_contacted_date","researched_on","source","notes","whatsapp_status","email_status","brevo_campaign","brevo_delivered","brevo_opened","brevo_clicked","brevo_bounced"];
   const acts=activities.filter(a=>a.lead_id===id);
   let html='<div class="rowflex" style="justify-content:space-between"><h2 style="margin:0">'+esc(l.company)+'</h2><div class="rowflex">';
   if(isAdmin()){
@@ -423,6 +461,29 @@ function activityHtml(a){
     (a.created_by?" · "+esc(a.created_by):"")+"</span><br>"+esc(a.summary)+
     (a.result?'<br><span class="muted">'+esc(a.result)+"</span>":"")+
     (a.next_follow_up_date?'<br><span class="muted">→ '+esc(a.next_follow_up_date)+"</span>":"")+"</div>";
+}
+function latestAct(leadId, channel){
+  const list=activities.filter(a=>a.lead_id===leadId&&a.channel===channel&&a.direction==="Outbound")
+    .sort((a,b)=>String(b.activity_date).localeCompare(String(a.activity_date)));
+  return list[0]||null;
+}
+function yesNo(v){ return v===true?"✅":(v===false?"—":"—"); }
+function renderChannel(){
+  const head=$("channelHead"); if(!head) return; const x=t();
+  const waCount=leads.filter(l=>latestAct(l.id,"WhatsApp")||/sent|delivered|replied/i.test(l.whatsapp_status||"")).length;
+  const emCount=leads.filter(l=>latestAct(l.id,"Email")||/sent|delivered|opened/i.test(l.email_status||"")).length;
+  const stats=[[x.waSent,waCount+" / "+leads.length],[x.emailSent,emCount+" / "+leads.length],
+    [x.brevoDelivered,leads.filter(l=>l.brevo_delivered).length],[x.brevoOpened,leads.filter(l=>l.brevo_opened).length],
+    [x.brevoClicked,leads.filter(l=>l.brevo_clicked).length],[x.brevoBounced,leads.filter(l=>l.brevo_bounced).length]];
+  $("channelStats").innerHTML=stats.map(st=>'<span class="chip"><strong>'+esc(st[1])+"</strong> "+esc(st[0])+"</span>").join("");
+  head.innerHTML=[x.company,x.country,"WhatsApp","Email",x.brevoDelivered,x.brevoOpened,x.brevoClicked,x.brevoBounced,x.campaign]
+    .map(h=>"<th>"+esc(h)+"</th>").join("");
+  $("channelBody").innerHTML=leads.map(l=>{
+    const wa=latestAct(l.id,"WhatsApp"), em=latestAct(l.id,"Email");
+    const waTxt=wa?("✅ "+x.sentOn+" "+wa.activity_date):(l.whatsapp_status?esc(l.whatsapp_status):"— "+x.notYet);
+    const emTxt=em?("✅ "+x.sentOn+" "+em.activity_date):(l.email_status?esc(l.email_status):"— "+x.notYet);
+    return "<tr><td><strong>"+esc(l.company)+"</strong></td><td>"+esc(l.country)+"</td><td>"+waTxt+"</td><td>"+emTxt+"</td><td>"+yesNo(l.brevo_delivered)+"</td><td>"+yesNo(l.brevo_opened)+"</td><td>"+yesNo(l.brevo_clicked)+"</td><td>"+yesNo(l.brevo_bounced)+"</td><td>"+esc(l.brevo_campaign||"—")+"</td></tr>";
+  }).join("");
 }
 function renderActivities(){
   $("activitiesList").innerHTML = activities.slice(0,30).map(activityHtml).join("") ||
@@ -503,8 +564,10 @@ function buildReport(){
   const today=todayStr();
   const researched=leads.filter(l=>l.researched_on===today);
   const todayActs=activities.filter(a=>a.activity_date===today);
-  const contactedIds=[...new Set(todayActs.filter(a=>a.direction==="Outbound").map(a=>a.lead_id))];
-  const replies=todayActs.filter(a=>a.direction==="Inbound");
+  const contactedIds=[...new Set([...todayActs.filter(a=>a.direction==="Outbound").map(a=>a.lead_id), ...leads.filter(l=>l.last_contacted_date===today).map(l=>l.id)])];
+  const waIds=[...new Set(activities.filter(a=>a.channel==="WhatsApp"&&a.direction==="Outbound").map(a=>a.lead_id))];
+  const emIds=[...new Set(activities.filter(a=>a.channel==="Email"&&a.direction==="Outbound").map(a=>a.lead_id))];
+  const replies=todayActs.filter(a=>a.direction==="Inbound"&&!/auto/i.test(a.summary+" "+a.result));
   const due=leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage));
   const ready=leads.filter(l=>l.stage==="Verified A-PASS");
   const name=id=>{const l=leads.find(v=>v.id===id);return l?l.company+" ("+l.country+")":"";};
@@ -518,6 +581,10 @@ function buildReport(){
   replies.forEach(a=>lines.push("  - "+name(a.lead_id)+"："+a.summary));
   lines.push("到期/逾期跟进："+due.length+" 家");
   due.forEach(l=>lines.push("  - "+l.company+"（"+l.country+"）— "+l.next_follow_up_date+" — "+(l.next_action||"")));
+  lines.push("WhatsApp 已发送："+waIds.length+" 家；邮件已发送："+emIds.length+" 家");
+  waIds.forEach(id=>lines.push("  - WhatsApp: "+name(id)));
+  emIds.forEach(id=>lines.push("  - 邮件: "+name(id)));
+  lines.push("Brevo 邮件数据：已送达 "+leads.filter(l=>l.brevo_delivered).length+"，已打开 "+leads.filter(l=>l.brevo_opened).length+"，已点击 "+leads.filter(l=>l.brevo_clicked).length+"，退信 "+leads.filter(l=>l.brevo_bounced).length);
   lines.push("A-PASS 待联系："+ready.length+" 家；客户总数："+leads.length+" 家");
   lines.push("明日计划：调研 10 家制药工厂，核实官网玻璃产品证据，联系 5 家 A-PASS 客户。");
   lines.push("");
@@ -530,6 +597,10 @@ function buildReport(){
   replies.forEach(a=>lines.push("  - "+name(a.lead_id)+": "+a.summary));
   lines.push("Follow-ups due/overdue: "+due.length);
   due.forEach(l=>lines.push("  - "+l.company+" ("+l.country+") — "+l.next_follow_up_date+" — "+(l.next_action||"")));
+  lines.push("WhatsApp sent: "+waIds.length+"; Email sent: "+emIds.length);
+  waIds.forEach(id=>lines.push("  - WhatsApp: "+name(id)));
+  emIds.forEach(id=>lines.push("  - Email: "+name(id)));
+  lines.push("Brevo analytics: delivered "+leads.filter(l=>l.brevo_delivered).length+", opened "+leads.filter(l=>l.brevo_opened).length+", clicked "+leads.filter(l=>l.brevo_clicked).length+", bounced "+leads.filter(l=>l.brevo_bounced).length);
   lines.push("A-PASS ready to contact: "+ready.length+"; total leads: "+leads.length);
   lines.push("Tomorrow: research 10 pharma factories, verify official-website glass evidence, contact 5 A-PASS clients.");
   return lines.join("\n");
