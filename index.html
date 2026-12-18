@@ -111,6 +111,13 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
     </section>
 
     <section class="card">
+      <h2 id="platformTitle">Platform outreach</h2>
+      <p class="muted" id="platformNote"></p>
+      <div class="grid stats" id="platformGrid"></div>
+      <div id="platformDetail" style="margin-top:14px"></div>
+    </section>
+
+    <section class="card">
       <h2 id="timingTitle">Outreach timing by country</h2>
       <p class="muted" id="timingNote"></p>
       <div id="timingList"></div>
@@ -191,7 +198,7 @@ verification_status:"Verification status",stage:"Stage",priority:"Priority",next
 last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source",whatsapp_status:"WhatsApp status",email_status:"Email status",brevo_campaign:"Brevo campaign",brevo_delivered:"Brevo delivered",brevo_opened:"Brevo opened",brevo_clicked:"Brevo clicked",brevo_bounced:"Brevo bounced"},
 checks:{websiteLive:"Official website live",pharmaFactory:"Pharma factory / CDMO",evidenceUrl:"Glass product evidence URL",productMatch:"Exact product match",
 verifiedEmail:"Verified email",whatsapp:"WhatsApp found",linkedin:"LinkedIn found",decisionMaker:"Decision maker found"},
-checklist:"Verification checklist",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
+checklist:"Verification checklist",platform:"Platform outreach",platformNote:"Click a platform to see who was contacted, with full details. Grand total = all platforms sent today.",grandTotal:"Grand total sent today",sentToday:"sent today",totalSent:"total",noPlatform:"No outreach on this platform yet.",addOutreach:"Add outreach",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
 zh:{sub:"医药玻璃瓶 · 安瓿 · 口服液瓶客户",login:"登录",loginSub:"仅限管理员和老板查看账户。不开放公开注册。",
 email:"邮箱",password:"密码",logout:"退出登录",admin:"管理员（可编辑）",viewer:"查看者（只读）",
 daily:"每日客户",researched:"今日调研客户",contactedToday:"今日已联系",
@@ -213,10 +220,12 @@ verification_status:"核实状态",stage:"阶段",priority:"优先级",next_acti
 last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源",whatsapp_status:"WhatsApp 状态",email_status:"邮件状态",brevo_campaign:"Brevo 活动",brevo_delivered:"Brevo 已送达",brevo_opened:"Brevo 已打开",brevo_clicked:"Brevo 已点击",brevo_bounced:"Brevo 退信"},
 checks:{websiteLive:"官网正常",pharmaFactory:"制药工厂/CDMO",evidenceUrl:"玻璃产品证据链接",productMatch:"产品精确匹配",
 verifiedEmail:"邮箱已核实",whatsapp:"已找到 WhatsApp",linkedin:"已找到 LinkedIn",decisionMaker:"已找到决策人"},
-checklist:"核实清单",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
+checklist:"核实清单",platform:"平台开发",platformNote:"点击平台查看联系了谁及全部详情。总计 = 今日所有平台发送总数。",grandTotal:"今日发送总计",sentToday:"今日发送",totalSent:"累计",noPlatform:"该平台暂无开发记录。",addOutreach:"添加记录",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
 };
 
 let lang = localStorage.getItem("quanshun_crm_lang") || "en";
+let platformLogs=[], selectedPlatform="WhatsApp";
+const PLATFORMS=["WhatsApp","Email","LinkedIn","Facebook","Instagram"];
 let sb = null, currentUser = null, profile = null, leads = [], activities = [], selectedId = null;
 
 const $ = id => document.getElementById(id);
@@ -247,7 +256,7 @@ function applyI18n(){
   $("loginTitle").textContent=x.login; $("loginSub").textContent=x.loginSub;
   $("emailLabel").textContent=x.email; $("passLabel").textContent=x.password; $("loginBtn").textContent=x.login;
   $("logoutBtn").textContent=x.logout;
-  $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("channelTitle")){$("channelTitle").textContent=x.channelReport; $("channelNote").textContent=x.channelNote;} $("researchedLabel").textContent=x.researched;
+  $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("platformTitle")){$("platformTitle").textContent=x.platform; $("platformNote").textContent=x.platformNote;} if($("channelTitle")){$("channelTitle").textContent=x.channelReport; $("channelNote").textContent=x.channelNote;} $("researchedLabel").textContent=x.researched;
   $("contactedLabel").textContent=x.contactedToday; $("dailyNote").textContent=x.dailyNote;
   $("leadsTitle").textContent=x.leads; $("addLeadBtn").textContent=x.addLead; $("csvBtn").textContent=x.csv;
   $("fSearch").placeholder=x.search;
@@ -292,10 +301,12 @@ async function handleSession(session){
   await loadData();
 }
 async function loadData(){
-  const [l,a] = await Promise.all([
+  const [l,a,po] = await Promise.all([
     sb.from("leads").select("*").order("display_order",{ascending:true}).order("created_at",{ascending:true}),
-    sb.from("activities").select("*").order("activity_date",{ascending:false}).order("created_at",{ascending:false})
+    sb.from("activities").select("*").order("activity_date",{ascending:false}).order("created_at",{ascending:false}),
+    sb.from("platform_outreach").select("*").order("activity_date",{ascending:false}).order("created_at",{ascending:false})
   ]);
+  platformLogs = (po && !po.error && po.data) ? po.data : [];
   if(l.error){ showErr("appErr", l.error.message); return; }
   if(a.error){ showErr("appErr", a.error.message); return; }
   leads = l.data || []; activities = a.data || [];
@@ -311,7 +322,7 @@ $("loginForm").addEventListener("submit", async e=>{
 });
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
-function renderAll(){ renderStats(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
+function renderAll(){ renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
   if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
 
 function renderStats(){
@@ -333,6 +344,41 @@ function renderStats(){
   $("contactedNum").textContent = contactedToday;
   $("researchedBar").style.width = researchedToday? "100%":"0%";
   $("contactedBar").style.width = contactedToday? "100%":"0%";
+}
+
+function platformRows(pl){ return platformLogs.filter(r=>r.platform===pl && r.direction==="Outbound"); }
+function renderPlatforms(){
+  const el=$("platformGrid"); if(!el) return; const x=t(), today=todayStr();
+  let grand=0;
+  el.innerHTML=PLATFORMS.map(pl=>{
+    const rows=platformRows(pl), td=rows.filter(r=>r.activity_date===today).length; grand+=td;
+    const active=selectedPlatform===pl?' style="outline:2px solid var(--accent);cursor:pointer"':' style="cursor:pointer"';
+    return '<div class="stat"'+active+' onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+rows.length+' '+esc(x.totalSent)+'</div></div>';
+  }).join("")+'<div class="stat good"><div class="n">'+grand+'</div><div class="l"><strong>'+esc(x.grandTotal)+'</strong></div></div>';
+  renderPlatformDetail();
+}
+function selectPlatform(pl){ selectedPlatform=pl; renderPlatforms(); }
+function renderPlatformDetail(){
+  const el=$("platformDetail"); if(!el) return; const x=t();
+  const rows=platformLogs.filter(r=>r.platform===selectedPlatform);
+  let h='<h3 style="margin:0 0 8px">'+esc(selectedPlatform)+'</h3>';
+  if(!rows.length) h+='<p class="muted">'+esc(x.noPlatform)+'</p>';
+  else h+=rows.map(r=>'<div style="border-bottom:1px solid var(--line);padding:9px 0"><strong>'+esc(r.company||"")+'</strong>'+(r.contact_name?' — '+esc(r.contact_name):'')+' <span class="muted">'+esc(r.activity_date||"")+' · '+esc(r.direction||"Outbound")+'</span><br>'+esc(r.summary||"")+(r.result?'<br><span class="muted">'+esc(r.result)+'</span>':'')+'</div>').join("");
+  if(isAdmin()){
+    h+='<div class="formgrid" style="margin-top:12px">'
+      +'<input id="poCompany" placeholder="Company"><input id="poContact" placeholder="Contact name">'
+      +'<input id="poDate" type="date" value="'+todayStr()+'"><input id="poSummary" placeholder="What was sent">'
+      +'<input id="poResult" placeholder="Result / reply"></div>'
+      +'<button class="btn small" style="margin-top:10px" onclick="addPlatformOutreach()">'+esc(x.addOutreach)+'</button>';
+  }
+  el.innerHTML=h;
+}
+async function addPlatformOutreach(){
+  const row={platform:selectedPlatform,company:$("poCompany").value.trim(),contact_name:$("poContact").value.trim(),activity_date:$("poDate").value||todayStr(),direction:"Outbound",summary:$("poSummary").value.trim(),result:$("poResult").value.trim()};
+  if(!row.company||!row.summary){ flash("Company + summary lagbe"); return; }
+  const {error}=await sb.from("platform_outreach").insert(row);
+  if(error){ flash(error.message); return; }
+  flash(t().saved); await loadData();
 }
 const COUNTRY_TZ={"India":"Asia/Kolkata","Pakistan":"Asia/Karachi","Philippines":"Asia/Manila","Argentina":"America/Argentina/Buenos_Aires","Guatemala":"America/Guatemala","Peru":"America/Lima","China":"Asia/Shanghai","Mexico":"America/Mexico_City","Brazil":"America/Sao_Paulo","Vietnam":"Asia/Ho_Chi_Minh","Indonesia":"Asia/Jakarta","Egypt":"Africa/Cairo","Nigeria":"Africa/Lagos"};
 function renderTiming(){
