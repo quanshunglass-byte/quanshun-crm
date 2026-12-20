@@ -467,8 +467,8 @@ function renderPlatformDetail(){
     h+=dates.map(d=>{
       const dr=rows.filter(r=>(r.activity_date||"—")===d);
       return '<h4 style="margin:14px 0 6px">'+esc(d)+' · '+dr.length+' leads</h4>'
-        +'<div style="overflow:auto"><table><thead><tr><th>'+esc(x.company)+'</th><th>'+esc(x.contact)+'</th><th>Outreach</th><th>Result</th></tr></thead><tbody>'
-        +dr.map(r=>'<tr><td><strong>'+esc(r.company||"")+'</strong></td><td>'+esc(r.contact_name||"—")+'</td><td>'+esc(r.summary||"")+'</td><td>'+esc(r.result||"—")+'</td></tr>').join("")
+        +'<div style="overflow:auto"><table><thead><tr><th>'+esc(x.company)+'</th><th>'+esc(x.contact)+'</th><th>Outreach</th><th>Result</th><th>Profile link</th><th>Post link</th></tr></thead><tbody>'
+        +dr.map(r=>'<tr><td><strong>'+esc(r.company||"")+'</strong></td><td>'+esc(r.contact_name||"—")+'</td><td>'+esc(r.summary||"")+'</td><td>'+esc(r.result||"—")+'</td><td>'+(r.profile_url?'<a href="'+esc(r.profile_url)+'" target="_blank" rel="noopener">Profile</a>':"—")+'</td><td>'+(r.post_url?'<a href="'+esc(r.post_url)+'" target="_blank" rel="noopener">Post</a>':"—")+'</td></tr>').join("")
         +'</tbody></table></div>';
     }).join("");
   }
@@ -476,7 +476,9 @@ function renderPlatformDetail(){
     h+='<div class="formgrid" style="margin-top:12px">'
       +'<input id="poCompany" placeholder="Company"><input id="poContact" placeholder="Contact name">'
       +'<input id="poDate" type="date" value="'+todayStr()+'"><input id="poSummary" placeholder="What was sent">'
-      +'<input id="poResult" placeholder="Result / reply"></div>'
+      +'<input id="poResult" placeholder="Result / reply">'
+      +'<input id="poProfile" placeholder="'+(lang==="zh"?"主页链接 Profile link":"Profile link")+'">'
+      +'<input id="poPost" placeholder="'+(lang==="zh"?"帖子链接 Post link":"Post link")+'"></div>'
       +'<button class="btn small" style="margin-top:10px" onclick="addPlatformOutreach()">'+esc(x.addOutreach)+'</button>';
   }
   el.innerHTML=h;
@@ -484,12 +486,12 @@ function renderPlatformDetail(){
 function downloadPlatformCSV(){
   const rows=platformLogs.filter(r=>r.platform===selectedPlatform);
   const q=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
-  const csv="date,platform,company,contact,outreach,result\n"+rows.map(r=>[r.activity_date,r.platform,r.company,r.contact_name,r.summary,r.result].map(q).join(",")).join("\n");
+  const csv="date,platform,company,contact,outreach,result,profile_url,post_url\n"+rows.map(r=>[r.activity_date,r.platform,r.company,r.contact_name,r.summary,r.result,r.profile_url,r.post_url].map(q).join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download="quanshun-"+selectedPlatform.toLowerCase()+"-outreach.csv";a.click();
 }
 async function addPlatformOutreach(){
-  const row={platform:selectedPlatform,company:$("poCompany").value.trim(),contact_name:$("poContact").value.trim(),activity_date:$("poDate").value||todayStr(),direction:"Outbound",summary:$("poSummary").value.trim(),result:$("poResult").value.trim()};
+  const row={platform:selectedPlatform,company:$("poCompany").value.trim(),contact_name:$("poContact").value.trim(),activity_date:$("poDate").value||todayStr(),direction:"Outbound",summary:$("poSummary").value.trim(),result:$("poResult").value.trim(),profile_url:$("poProfile")?$("poProfile").value.trim():"",post_url:$("poPost")?$("poPost").value.trim():""};
   if(!row.company||!row.summary){ flash("Company + summary lagbe"); return; }
   const {error}=await sb.from("platform_outreach").insert(row);
   if(error){ flash(error.message); return; }
