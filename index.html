@@ -134,7 +134,6 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
       <div class="rowflex" style="margin-top:12px">
         <button class="btn small" onclick="importLeads()" id="importBtn">Upload leads</button>
         <button class="btn ghost small" onclick="downloadTemplate()" id="templateBtn">Download template CSV</button>
-        <button class="btn ghost small" onclick="openLeadForm()" id="manualBtn">+ Add one lead manually</button>
       </div>
       <p class="muted" id="uploadStatus"></p>
     </section>
@@ -144,7 +143,6 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
         <h2 id="leadsTitle" style="margin:0">Leads</h2>
         <div class="rowflex">
           <button class="btn ghost small" onclick="exportCSV()" id="csvBtn">Export CSV</button>
-          <button class="btn small hidden" id="addLeadBtn" onclick="openLeadForm()">+ Add lead</button>
         </div>
       </div>
       <div class="filters" style="margin:14px 0">
@@ -274,7 +272,6 @@ function applyI18n(){
   $("logoutBtn").textContent=x.logout;
   $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("platformTitle")){$("platformTitle").textContent=x.platform; $("platformNote").textContent=x.platformNote;} if($("channelTitle")){$("channelTitle").textContent=x.channelReport; $("channelNote").textContent=x.channelNote;} $("researchedLabel").textContent=x.researched;
   $("contactedLabel").textContent=x.contactedToday; $("dailyNote").textContent=x.dailyNote;
-  $("leadsTitle").textContent=x.leads; $("addLeadBtn").textContent=x.addLead; $("csvBtn").textContent=x.csv;
   $("fSearch").placeholder=x.search;
   
   $("activitiesTitle").textContent=x.activities;
@@ -311,7 +308,6 @@ async function handleSession(session){
   profile = data;
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
   $("userPill").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
-  $("addLeadBtn").classList.toggle("hidden", !isAdmin());
   applyI18n();
   if(!isAdmin()) flash(t().readonly);
   await loadData();
@@ -353,7 +349,6 @@ function renderUpload(){
   $("uploadFileLabel").textContent=zh?"CSV / Excel 文件":"CSV / Excel file (.csv, .xlsx)";
   $("importBtn").textContent=zh?"上传客户":"Upload leads";
   $("templateBtn").textContent=zh?"下载模板 CSV":"Download template CSV";
-  $("manualBtn").textContent=zh?"+ 手动添加一个客户":"+ Add one lead manually";
 }
 function downloadTemplate(){
   const csv="company,country,city,contact_name,email,whatsapp,linkedin,website,matched_product,evidence_url,stage,priority,notes,date\nExample Pharma Ltd,India,Mumbai,John Doe,john@example.com,+91 9999999999,https://linkedin.com/company/example,https://example.com,Tubular Glass Vial,https://example.com/products,Researching,High,Verified on official website,"+todayStr()+"\n";
@@ -443,9 +438,19 @@ function selectPlatform(pl){ selectedPlatform=pl; renderPlatforms(); }
 function renderPlatformDetail(){
   const el=$("platformDetail"); if(!el) return; const x=t();
   const rows=platformLogs.filter(r=>r.platform===selectedPlatform);
-  let h='<h3 style="margin:0 0 8px">'+esc(selectedPlatform)+'</h3>';
+  let h='<div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(selectedPlatform)+'</h3>'
+    +(rows.length?'<button class="btn ghost small" onclick="downloadPlatformCSV()">Download CSV</button>':'')+'</div>';
   if(!rows.length) h+='<p class="muted">'+esc(x.noPlatform)+'</p>';
-  else h+=rows.map(r=>'<div style="border-bottom:1px solid var(--line);padding:9px 0"><strong>'+esc(r.company||"")+'</strong>'+(r.contact_name?' — '+esc(r.contact_name):'')+' <span class="muted">'+esc(r.activity_date||"")+' · '+esc(r.direction||"Outbound")+'</span><br>'+esc(r.summary||"")+(r.result?'<br><span class="muted">'+esc(r.result)+'</span>':'')+'</div>').join("");
+  else{
+    const dates=[...new Set(rows.map(r=>r.activity_date||"—"))];
+    h+=dates.map(d=>{
+      const dr=rows.filter(r=>(r.activity_date||"—")===d);
+      return '<h4 style="margin:14px 0 6px">'+esc(d)+' · '+dr.length+' leads</h4>'
+        +'<div style="overflow:auto"><table><thead><tr><th>'+esc(x.company)+'</th><th>'+esc(x.contact)+'</th><th>Outreach</th><th>Result</th></tr></thead><tbody>'
+        +dr.map(r=>'<tr><td><strong>'+esc(r.company||"")+'</strong></td><td>'+esc(r.contact_name||"—")+'</td><td>'+esc(r.summary||"")+'</td><td>'+esc(r.result||"—")+'</td></tr>').join("")
+        +'</tbody></table></div>';
+    }).join("");
+  }
   if(isAdmin()){
     h+='<div class="formgrid" style="margin-top:12px">'
       +'<input id="poCompany" placeholder="Company"><input id="poContact" placeholder="Contact name">'
@@ -454,6 +459,13 @@ function renderPlatformDetail(){
       +'<button class="btn small" style="margin-top:10px" onclick="addPlatformOutreach()">'+esc(x.addOutreach)+'</button>';
   }
   el.innerHTML=h;
+}
+function downloadPlatformCSV(){
+  const rows=platformLogs.filter(r=>r.platform===selectedPlatform);
+  const q=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
+  const csv="date,platform,company,contact,outreach,result\n"+rows.map(r=>[r.activity_date,r.platform,r.company,r.contact_name,r.summary,r.result].map(q).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="quanshun-"+selectedPlatform.toLowerCase()+"-outreach.csv";a.click();
 }
 async function addPlatformOutreach(){
   const row={platform:selectedPlatform,company:$("poCompany").value.trim(),contact_name:$("poContact").value.trim(),activity_date:$("poDate").value||todayStr(),direction:"Outbound",summary:$("poSummary").value.trim(),result:$("poResult").value.trim()};
