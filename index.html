@@ -55,6 +55,7 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
 .progress{height:10px;background:#e6edf2;border-radius:999px;overflow:hidden;margin-top:6px}
 .progress>div{height:100%;background:var(--teal)}
 </style>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <header class="top">
@@ -121,6 +122,21 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
       <h2 id="timingTitle">Outreach timing by country</h2>
       <p class="muted" id="timingNote"></p>
       <div id="timingList"></div>
+    </section>
+
+    <section class="card hidden" id="uploadCard">
+      <h2 id="uploadTitle" style="margin:0 0 6px">Add / upload leads</h2>
+      <p class="muted" id="uploadNote"></p>
+      <div class="formgrid">
+        <div><label id="uploadDateLabel">Lead date</label><input type="date" id="uploadDate"></div>
+        <div><label id="uploadFileLabel">CSV / Excel file (.csv, .xlsx)</label><input type="file" id="uploadFile" accept=".csv,.xlsx,.xls"></div>
+      </div>
+      <div class="rowflex" style="margin-top:12px">
+        <button class="btn small" onclick="importLeads()" id="importBtn">Upload leads</button>
+        <button class="btn ghost small" onclick="downloadTemplate()" id="templateBtn">Download template CSV</button>
+        <button class="btn ghost small" onclick="openLeadForm()" id="manualBtn">+ Add one lead manually</button>
+      </div>
+      <p class="muted" id="uploadStatus"></p>
     </section>
 
     <section class="card">
@@ -322,8 +338,75 @@ $("loginForm").addEventListener("submit", async e=>{
 });
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
-function renderAll(){ renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
+function renderAll(){ renderUpload(); renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
   if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
+
+
+function renderUpload(){
+  const card=$("uploadCard"); if(!card) return;
+  card.classList.toggle("hidden", !isAdmin());
+  if(!$("uploadDate").value) $("uploadDate").value=todayStr();
+  const zh=lang==="zh";
+  $("uploadTitle").textContent=zh?"添加 / 上传客户":"Add / upload leads";
+  $("uploadNote").textContent=zh?"从电脑上传 CSV 或 Excel，客户会按日期显示在下方列表。重复公司+邮箱/WhatsApp 会跳过。":"Upload CSV or Excel from your computer. Leads show below by date. Duplicate company + email/WhatsApp are skipped.";
+  $("uploadDateLabel").textContent=zh?"客户日期":"Lead date";
+  $("uploadFileLabel").textContent=zh?"CSV / Excel 文件":"CSV / Excel file (.csv, .xlsx)";
+  $("importBtn").textContent=zh?"上传客户":"Upload leads";
+  $("templateBtn").textContent=zh?"下载模板 CSV":"Download template CSV";
+  $("manualBtn").textContent=zh?"+ 手动添加一个客户":"+ Add one lead manually";
+}
+function downloadTemplate(){
+  const csv="company,country,city,contact_name,email,whatsapp,linkedin,website,matched_product,evidence_url,stage,priority,notes,date\nExample Pharma Ltd,India,Mumbai,John Doe,john@example.com,+91 9999999999,https://linkedin.com/company/example,https://example.com,Tubular Glass Vial,https://example.com/products,Researching,High,Verified on official website,"+todayStr()+"\n";
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="quanshun-leads-template.csv"; a.click();
+}
+function normKey(k){return String(k||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");}
+async function importLeads(){
+  const f=$("uploadFile").files[0], status=$("uploadStatus");
+  if(!f){status.textContent="File select koro / Please choose a file";return;}
+  status.textContent="Reading file...";
+  let rows=[];
+  try{
+    if(/\.csv$/i.test(f.name)){
+      const text=await f.text();
+      const wb=XLSX.read(text,{type:"string"});
+      rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+    }else{
+      const buf=await f.arrayBuffer();
+      const wb=XLSX.read(buf,{type:"array"});
+      rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+    }
+  }catch(e){status.textContent="File read error: "+e.message;return;}
+  const pick=(r,names)=>{for(const n of names){for(const k in r){if(normKey(k)===n && String(r[k]).trim())return String(r[k]).trim();}}return "";};
+  const date=$("uploadDate").value||todayStr();
+  const existing=new Set(leads.map(l=>(l.company||"").toLowerCase()+"|"+(l.email||l.whatsapp||"").toLowerCase()));
+  const out=[]; let skipped=0;
+  for(const r of rows){
+    const company=pick(r,["company","company_name","name","factory"]);
+    if(!company){skipped++;continue;}
+    const email=pick(r,["email","e_mail","mail"]), whatsapp=pick(r,["whatsapp","whats_app","phone","mobile"]);
+    const key=company.toLowerCase()+"|"+(email||whatsapp).toLowerCase();
+    if(existing.has(key)){skipped++;continue;}
+    existing.add(key);
+    const stage=pick(r,["stage","status"]);
+    out.push({company,country:pick(r,["country"]),city:pick(r,["city"]),
+      dm_name:pick(r,["contact_name","contact","decision_maker","dm_name"]),dm_title:pick(r,["title","dm_title"]),
+      email,whatsapp,linkedin:pick(r,["linkedin","linkedin_url"]),website:pick(r,["website","web","url"]),
+      matched_product:pick(r,["matched_product","product","products"])||"Multiple",
+      match_detail:pick(r,["match_detail","detail"]),evidence_url:pick(r,["evidence_url","evidence","product_url"]),
+      evidence_text:pick(r,["evidence_text","verification","verified_products"]),
+      verification_status:pick(r,["verification_status"])||"Researching",
+      stage:STAGES.includes(stage)?stage:"Researching",
+      priority:["High","Medium","Low"].includes(pick(r,["priority"]))?pick(r,["priority"]):"Medium",
+      notes:pick(r,["notes","note"]),source:"Upload "+f.name,
+      researched_on:(pick(r,["date","researched_on"])||date).slice(0,10),checklist:{}});
+  }
+  if(!out.length){status.textContent="No new leads. Skipped: "+skipped;return;}
+  status.textContent="Uploading "+out.length+" leads...";
+  const {error}=await sb.from("leads").insert(out);
+  if(error){status.textContent="Upload error: "+error.message;return;}
+  status.textContent="Done: "+out.length+" leads added, "+skipped+" skipped (duplicate/empty).";
+  flash(t().saved); await loadData();
+}
 
 function renderStats(){
   const today=todayStr(), x=t();
@@ -332,7 +415,6 @@ function renderStats(){
   const stats=[
     [x.total, leads.length, ""],
     [x.apass, leads.filter(l=>String(l.verification_status).startsWith("A-PASS")).length, "good"],
-    [x.ready, leads.filter(l=>l.stage==="Verified A-PASS").length, ""],
     [x.contacted, leads.filter(l=>contactedStages.includes(l.stage)).length, ""],
     [x.replies, leads.filter(l=>humanReplyIds.has(l.id)||["Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).length, "good"],
     [x.due, leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage)).length, "warn"]
@@ -411,7 +493,7 @@ function renderFilters(){
 }
 function filteredLeads(){
   const q=$("fSearch").value.trim().toLowerCase(), c=$("fCountry").value, p=$("fProduct").value, s=$("fStage").value;
-  return leads.filter(l=>{
+  return leads.slice().sort((a,b)=>String(b.researched_on||b.created_at||"").localeCompare(String(a.researched_on||a.created_at||""))).filter(l=>{
     if(c && l.country!==c) return false;
     if(p && l.matched_product!==p) return false;
     if(s){
@@ -425,20 +507,23 @@ function filteredLeads(){
 }
 function renderLeads(){
   const x=t(), rows=filteredLeads(), today=todayStr();
-  $("leadsHead").innerHTML=[x.company,x.country,x.product,x.contact,x.verification,x.stage,x.priority,x.lastContacted,x.followUp]
+  $("leadsHead").innerHTML=[x.fields.researched_on,x.company,x.country,x.product,x.contact,x.verification,x.stage,x.priority,x.lastContacted,x.followUp]
     .map(h=>"<th>"+esc(h)+"</th>").join("");
+  let lastDate="";
   $("leadsBody").innerHTML = rows.map(l=>{
+    const d=l.researched_on||String(l.created_at||"").slice(0,10)||"—";
+    const group = d!==lastDate ? (lastDate=d,'<tr><td colspan="10" style="background:var(--surface2,#f3f4f6);font-weight:700">'+esc(d)+' · '+rows.filter(r=>(r.researched_on||String(r.created_at||"").slice(0,10))===d).length+' leads</td></tr>') : "";
     const overdue = l.next_follow_up_date && l.next_follow_up_date<today;
     const pchip = l.priority==="High"?"chip high":(l.priority==="Medium"?"chip med":"chip");
-    return '<tr class="leadrow" onclick="renderDetail(\''+l.id+'\')">'+
-      "<td><strong>"+esc(l.company)+"</strong><br><span class='muted'>"+esc(l.city)+"</span></td>"+
+    return group+'<tr class="leadrow" onclick="renderDetail(\''+l.id+'\')">'+
+      "<td>"+esc(d)+"</td><td><strong>"+esc(l.company)+"</strong><br><span class='muted'>"+esc(l.city)+"</span></td>"+
       "<td>"+esc(l.country)+"</td><td>"+esc(l.matched_product)+"<br><span class='muted'>"+esc(l.match_detail)+"</span></td>"+
       "<td>"+esc(l.whatsapp||"—")+"<br><span class='muted'>"+esc(l.email||"—")+"</span></td>"+
       "<td>"+esc(l.verification_status)+"</td><td><span class='chip'>"+esc(l.stage)+"</span></td>"+
       "<td><span class='"+pchip+"'>"+esc(l.priority)+"</span></td>"+
       "<td>"+esc(l.last_contacted_date||"—")+"</td>"+
       "<td"+(overdue?" style='color:var(--red);font-weight:700'":"")+">"+esc(l.next_follow_up_date||"—")+"</td></tr>";
-  }).join("") || '<tr><td colspan="9" class="muted">—</td></tr>';
+  }).join("") || '<tr><td colspan="10" class="muted">—</td></tr>';
   $("leadsCount").textContent = rows.length+" "+x.showing+" · "+leads.length+" total";
 }
 function checklistHtml(l){
