@@ -99,6 +99,7 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
     <div id="appErr" class="err hidden"></div>
     <div id="appOk" class="ok hidden"></div>
     <section class="grid stats" id="statsGrid" style="margin-top:16px"></section>
+    <section class="card"><h2 id="dateTitle" style="margin:0 0 6px">View by date</h2><p class="muted" id="dateNote"></p><div id="dateBar" class="rowflex" style="flex-wrap:wrap;gap:8px"></div></section>
 
     <section class="card">
       <h2 id="dailyTitle">Daily leads</h2>
@@ -238,7 +239,7 @@ checklist:"核实清单",platform:"平台开发",platformNote:"点击平台查�
 };
 
 let lang = localStorage.getItem("quanshun_crm_lang") || "en";
-let platformLogs=[], selectedPlatform="WhatsApp";
+let platformLogs=[], selectedPlatform="WhatsApp", selectedDate="";
 const PLATFORMS=["WhatsApp","Email","LinkedIn","Facebook","Instagram"];
 let sb = null, currentUser = null, profile = null, leads = [], activities = [], selectedId = null;
 
@@ -334,10 +335,30 @@ $("loginForm").addEventListener("submit", async e=>{
 });
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
-function renderAll(){ renderUpload(); renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
+function renderAll(){ renderDateBar(); renderUpload(); renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
   if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
 
 
+
+function allDates(){
+  const set=new Set();
+  leads.forEach(l=>{if(l.researched_on)set.add(l.researched_on); if(l.last_contacted_date)set.add(l.last_contacted_date);});
+  platformLogs.forEach(r=>{if(r.activity_date)set.add(r.activity_date);});
+  activities.forEach(a=>{if(a.activity_date)set.add(a.activity_date);});
+  return [...set].sort().reverse();
+}
+function selectDate(d){ selectedDate=d; renderAll(); }
+function renderDateBar(){
+  const el=$("dateBar"); if(!el) return; const zh=lang==="zh";
+  $("dateTitle").textContent=zh?"按日期查看":"View by date";
+  $("dateNote").textContent=zh?"点击日期，查看当天全部客户、平台开发和活动。":"Click a date to see all leads, platform outreach and activity for that day.";
+  const btn=(d,label)=>'<button class="btn '+(selectedDate===d?"":"ghost ")+'small" onclick="selectDate(\''+d+'\')">'+esc(label)+'</button>';
+  el.innerHTML=btn("",zh?"全部日期":"All dates")+allDates().map(d=>{
+    const n=leads.filter(l=>l.researched_on===d).length;
+    const o=platformLogs.filter(r=>r.activity_date===d&&r.direction==="Outbound").length;
+    return btn(d,d+" · "+n+" leads · "+o+" outreach");
+  }).join("");
+}
 function renderUpload(){
   const card=$("uploadCard"); if(!card) return;
   card.classList.toggle("hidden", !isAdmin());
@@ -415,8 +436,8 @@ function renderStats(){
     [x.due, leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage)).length, "warn"]
   ];
   $("statsGrid").innerHTML = stats.map(s=>'<div class="stat '+s[2]+'"><div class="n">'+s[1]+'</div><div class="l">'+esc(s[0])+'</div></div>').join("");
-  const researchedToday = leads.filter(l=>l.researched_on===today).length;
-  const contactedToday = leads.filter(l=>l.last_contacted_date===today).length;
+  const viewDate=selectedDate||today; const researchedToday = leads.filter(l=>l.researched_on===viewDate).length;
+  const contactedToday = leads.filter(l=>l.last_contacted_date===viewDate).length;
   $("researchedNum").textContent = researchedToday;
   $("contactedNum").textContent = contactedToday;
   $("researchedBar").style.width = researchedToday? "100%":"0%";
@@ -428,7 +449,7 @@ function renderPlatforms(){
   const el=$("platformGrid"); if(!el) return; const x=t(), today=todayStr();
   let grand=0;
   el.innerHTML=PLATFORMS.map(pl=>{
-    const rows=platformRows(pl), td=rows.filter(r=>r.activity_date===today).length; grand+=td;
+    const rows=platformRows(pl), td=rows.filter(r=>r.activity_date===(selectedDate||today)).length; grand+=td;
     const active=selectedPlatform===pl?' style="outline:2px solid var(--accent);cursor:pointer"':' style="cursor:pointer"';
     return '<div class="stat"'+active+' onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+rows.length+' '+esc(x.totalSent)+'</div></div>';
   }).join("")+'<div class="stat good"><div class="n">'+grand+'</div><div class="l"><strong>'+esc(x.grandTotal)+'</strong></div></div>';
@@ -437,7 +458,7 @@ function renderPlatforms(){
 function selectPlatform(pl){ selectedPlatform=pl; renderPlatforms(); }
 function renderPlatformDetail(){
   const el=$("platformDetail"); if(!el) return; const x=t();
-  const rows=platformLogs.filter(r=>r.platform===selectedPlatform);
+  const rows=platformLogs.filter(r=>r.platform===selectedPlatform&&(!selectedDate||r.activity_date===selectedDate));
   let h='<div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(selectedPlatform)+'</h3>'
     +(rows.length?'<button class="btn ghost small" onclick="downloadPlatformCSV()">Download CSV</button>':'')+'</div>';
   if(!rows.length) h+='<p class="muted">'+esc(x.noPlatform)+'</p>';
@@ -505,7 +526,7 @@ function renderFilters(){
 }
 function filteredLeads(){
   const q=$("fSearch").value.trim().toLowerCase(), c=$("fCountry").value, p=$("fProduct").value, s=$("fStage").value;
-  return leads.slice().sort((a,b)=>String(b.researched_on||b.created_at||"").localeCompare(String(a.researched_on||a.created_at||""))).filter(l=>{
+  return leads.filter(l=>!selectedDate||l.researched_on===selectedDate||l.last_contacted_date===selectedDate).slice().sort((a,b)=>String(b.researched_on||b.created_at||"").localeCompare(String(a.researched_on||a.created_at||""))).filter(l=>{
     if(c && l.country!==c) return false;
     if(p && l.matched_product!==p) return false;
     if(s){
@@ -619,7 +640,7 @@ function renderChannel(){
   }).join("");
 }
 function renderActivities(){
-  $("activitiesList").innerHTML = activities.slice(0,30).map(activityHtml).join("") ||
+  $("activitiesList").innerHTML = activities.filter(a=>!selectedDate||a.activity_date===selectedDate).slice(0,50).map(activityHtml).join("") ||
     '<p class="muted">'+esc(t().noActivity)+"</p>";
 }
 
