@@ -547,7 +547,7 @@ function renderPlatformDetail(){
     +(rows.length?'<button class="btn ghost small" onclick="downloadPlatformCSV()">Download CSV</button>':'')+'</div>';
   if(!rows.length) h+='<p class="muted">'+esc(x.noPlatform)+'</p>';
   else{
-    h+='<div class="replybox"><h3 style="margin:0 0 6px">✅ '+(zh?"已回复（真人）":"Replied (human)")+' · '+new Set(replied.map(r=>normCo(r.company))).size+'</h3>'+platformTable(replied,x)+'</div>';
+    if(showHuman)h+='<div class="replybox"><h3 style="margin:0 0 6px">✅ '+(zh?"已回复（真人）":"Replied (human)")+' · '+new Set(replied.map(r=>normCo(r.company))).size+'</h3>'+platformTable(replied,x)+'</div>';
     h+='<div class="msgbox"><h3 style="margin:0 0 6px">📩 '+(zh?"已发送消息":"Messaged")+' · '+new Set(messaged.map(r=>normCo(r.company))).size+'</h3>'+platformTable(messaged,x)+'</div>';
   }
   if(isAdmin()){
