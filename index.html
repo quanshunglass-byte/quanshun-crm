@@ -223,7 +223,7 @@ verification_status:"Verification status",stage:"Stage",priority:"Priority",next
 last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source",whatsapp_status:"WhatsApp status",email_status:"Email status",brevo_campaign:"Brevo campaign",brevo_delivered:"Brevo delivered",brevo_opened:"Brevo opened",brevo_clicked:"Brevo clicked",brevo_bounced:"Brevo bounced"},
 checks:{websiteLive:"Official website live",pharmaFactory:"Pharma factory / CDMO",evidenceUrl:"Glass product evidence URL",productMatch:"Exact product match",
 verifiedEmail:"Verified email",whatsapp:"WhatsApp found",linkedin:"LinkedIn found",decisionMaker:"Decision maker found"},
-checklist:"Verification checklist",platform:"Platform outreach",platformNote:"Click a platform (WhatsApp / Email) to see who replied and who was messaged. Counts are distinct companies; duplicates are merged. Human replies only count; AUTO never counts.",grandTotal:"Grand total sent today (all platforms, incl. hidden)",sentToday:"sent today",totalSent:"total",noPlatform:"No outreach on this platform yet.",addOutreach:"Add outreach",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
+checklist:"Verification checklist",platform:"Platform outreach",platformNote:"Click a platform (WhatsApp / Email / LinkedIn / Facebook; human replies only for WhatsApp/Email, Facebook/LinkedIn sent only) to see who replied and who was messaged. Counts are distinct companies; duplicates are merged. Human replies only count; AUTO never counts.",grandTotal:"Grand total sent today (all platforms, incl. hidden)",sentToday:"sent today",totalSent:"total",noPlatform:"No outreach on this platform yet.",addOutreach:"Add outreach",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
 zh:{sub:"医药玻璃瓶 · 安瓿 · 口服液瓶客户",login:"登录",loginSub:"仅限管理员和老板查看账户。不开放公开注册。",
 email:"邮箱",password:"密码",logout:"退出登录",admin:"管理员（可编辑）",viewer:"查看者（只读）",
 daily:"每日客户",researched:"今日调研客户",contactedToday:"今日已联系",
@@ -245,12 +245,12 @@ verification_status:"核实状态",stage:"阶段",priority:"优先级",next_acti
 last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源",whatsapp_status:"WhatsApp 状态",email_status:"邮件状态",brevo_campaign:"Brevo 活动",brevo_delivered:"Brevo 已送达",brevo_opened:"Brevo 已打开",brevo_clicked:"Brevo 已点击",brevo_bounced:"Brevo 退信"},
 checks:{websiteLive:"官网正常",pharmaFactory:"制药工厂/CDMO",evidenceUrl:"玻璃产品证据链接",productMatch:"产品精确匹配",
 verifiedEmail:"邮箱已核实",whatsapp:"已找到 WhatsApp",linkedin:"已找到 LinkedIn",decisionMaker:"已找到决策人"},
-checklist:"核实清单",platform:"平台开发",platformNote:"点击平台（WhatsApp / 邮件）查看谁已回复、谁已发送。按公司去重计数；只有真人回复计数，AUTO 不计数。",grandTotal:"今日发送总计（全部平台，含隐藏）",sentToday:"今日发送",totalSent:"累计",noPlatform:"该平台暂无开发记录。",addOutreach:"添加记录",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
+checklist:"核实清单",platform:"平台开发",platformNote:"点击平台（WhatsApp / 邮件 / LinkedIn / Facebook）查看开发情况；真人回复仅 WhatsApp/邮件，Facebook/LinkedIn 只显示已发送。按公司去重计数；只有真人回复计数，AUTO 不计数。",grandTotal:"今日发送总计（全部平台，含隐藏）",sentToday:"今日发送",totalSent:"累计",noPlatform:"该平台暂无开发记录。",addOutreach:"添加记录",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
 };
 
 let lang = localStorage.getItem("quanshun_crm_lang") || "en";
 let platformLogs=[], selectedPlatform="WhatsApp", selectedDate="";
-const PLATFORMS=["WhatsApp","Email"];
+const PLATFORMS=["WhatsApp","Email","LinkedIn","Facebook"];
 let sb = null, currentUser = null, profile = null, leads = [], activities = [], selectedId = null;
 
 const $ = id => document.getElementById(id);
@@ -513,16 +513,16 @@ function renderPlatforms(){
     const td=new Set(rows.filter(r=>r.activity_date===viewDate).map(r=>normCo(r.company))).size;
     const total=new Set(rows.map(r=>normCo(r.company))).size;
     const replies=new Set(rows.filter(r=>isHumanReplyTxt(r.result+" "+r.summary)).map(r=>normCo(r.company))).size;
-    return '<div class="stat clickable'+(selectedPlatform===pl?" active":"")+'" onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+total+' '+(zh?"家公司累计":"companies total")+'<br><span class="chip reply">'+replies+' '+(zh?"真人回复":"human replies")+'</span></div></div>';
+    return '<div class="stat clickable'+(selectedPlatform===pl?" active":"")+'" onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+total+' '+(zh?"家公司累计":"companies total")+((pl==="WhatsApp"||pl==="Email")?'<br><span class="chip reply">'+replies+' '+(zh?"真人回复":"human replies")+'</span>':'')+'</div></div>';
   }).join("")+'<div class="stat good"><div class="n">'+contactedKeys(viewDate).size+'</div><div class="l"><strong>'+esc(x.grandTotal)+'</strong><br>'+(zh?"去重公司数":"distinct companies")+'</div></div>';
   renderPlatformDetail();
 }
 function selectPlatform(pl){ selectedPlatform=pl; renderPlatforms(); }
 function rowStatus(r){
   const txt=(r.result||"")+" "+(r.summary||"");
-  if(/bounc|550|recipient rejected|not received/i.test(txt)) return '<span class="chip bounced">BOUNCED — not received / 退信未收到</span>';
+  const noBounce=/no bounce|bounce not found|not bounced/i.test(txt);if((r.platform==="WhatsApp"||r.platform==="Email")&&noBounce&&/catalog/i.test(txt))return'<span class="chip reply">HUMAN REPLY / Catalog Sent</span>';if((r.platform==="WhatsApp"||r.platform==="Email")&&noBounce&&isHumanReplyTxt(txt))return'<span class="chip reply">HUMAN REPLY / 真人回复</span>';if(!noBounce&&/hard bounce|bounced|550|recipient rejected|not received/i.test(txt)) return '<span class="chip bounced">BOUNCED — not received / 退信未收到</span>';
   if(normCo(r.company)==="montana"&&r.platform==="Email"&&/catalog/i.test(txt)) return '<span class="chip bounced">BOUNCED 550 — catalog NOT received / 目录未收到</span>';
-  if(isHumanReplyTxt(txt)) return '<span class="chip reply">HUMAN REPLY / 真人回复</span>';
+  if((r.platform==="WhatsApp"||r.platform==="Email")&&isHumanReplyTxt(txt)) return '<span class="chip reply">HUMAN REPLY / 真人回复</span>';
   if(isAutoTxt(txt)) return '<span class="chip auto">AUTO — not counted / 自动回复不计数</span>';
   return '<span class="chip">Messaged / 已发送</span>';
 }
@@ -540,7 +540,7 @@ function platformTable(rows,x){
 function renderPlatformDetail(){
   const el=$("platformDetail"); if(!el) return; const x=t(), zh=lang==="zh";
   const rows=dedupeRows(platformLogs.filter(r=>r.platform===selectedPlatform&&(!selectedDate||r.activity_date===selectedDate)));
-  const replied=rows.filter(r=>isHumanReplyTxt((r.result||"")+" "+(r.summary||"")));
+  const showHuman=selectedPlatform==="WhatsApp"||selectedPlatform==="Email";const replied=showHuman?rows.filter(r=>isHumanReplyTxt((r.result||"")+" "+(r.summary||""))):[];
   const messaged=rows.filter(r=>!replied.includes(r));
   let h='<div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(selectedPlatform)+' — '
     +new Set(rows.map(r=>normCo(r.company))).size+' '+(zh?"家公司（去重）":"companies (distinct)")+'</h3>'
