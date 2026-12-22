@@ -54,6 +54,22 @@ h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}
 code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
 .progress{height:10px;background:#e6edf2;border-radius:999px;overflow:hidden;margin-top:6px}
 .progress>div{height:100%;background:var(--teal)}
+
+/* ===== 2026-12-22 redesign: sir-ready panel ===== */
+:root{--bg:#eef3f6;--ink:#10222e;--teal:#0b7285;--teal2:#084c61;--accent:#f59f00;--line:#d7e3ea;--chip:#e6f4f7}
+body{background:linear-gradient(180deg,#e8f1f5,#f7fafb 320px)}
+header.top{background:linear-gradient(120deg,#062f3d,#0b7285 55%,#1098ad);padding:30px 0 26px;border-bottom:4px solid var(--accent)}
+h1{font-size:26px;letter-spacing:.2px}.wrap{max-width:1240px}
+.card{border-radius:18px;box-shadow:0 6px 22px rgba(8,60,80,.07);padding:20px}
+.stat{border-radius:18px;padding:18px;box-shadow:0 6px 22px rgba(8,60,80,.07);border-top:4px solid var(--teal)}
+.stat .n{font-size:34px;color:var(--teal2)}.stat.good{border-top-color:#2b8a3e}.stat.warn{border-top-color:var(--red)}
+.stat.clickable{cursor:pointer;transition:transform .12s,box-shadow .12s}.stat.clickable:hover{transform:translateY(-2px)}
+.stat.active{outline:3px solid var(--accent)}
+.btn{border-radius:10px}.chip.reply{background:#e6fcf5;color:#087f5b}.chip.auto{background:#fff4e6;color:#b7791f}
+.chip.bounced{background:#ffe3e3;color:#c92a2a}
+.replybox{background:#f0fbf6;border:1px solid #b2dfc6;border-radius:14px;padding:14px;margin:12px 0}
+.msgbox{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+table th{background:#f1f7f9}
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -162,12 +178,6 @@ code{background:#eef2f5;padding:1px 6px;border-radius:5px;font-size:13px}
     <section class="card hidden" id="leadFormCard"></section>
 
 
-    <section class="card">
-      <h2 id="channelTitle">WhatsApp + Email Report</h2>
-      <p class="muted" id="channelNote"></p>
-      <div id="channelStats" class="rowflex" style="margin:10px 0"></div>
-      <div style="overflow:auto"><table><thead><tr id="channelHead"></tr></thead><tbody id="channelBody"></tbody></table></div>
-    </section>
 
     <section class="card">
       <h2 id="activitiesTitle">Recent outreach activity</h2>
@@ -213,7 +223,7 @@ verification_status:"Verification status",stage:"Stage",priority:"Priority",next
 last_contacted_date:"Last contacted date",notes:"Notes",researched_on:"Researched on",source:"Source",whatsapp_status:"WhatsApp status",email_status:"Email status",brevo_campaign:"Brevo campaign",brevo_delivered:"Brevo delivered",brevo_opened:"Brevo opened",brevo_clicked:"Brevo clicked",brevo_bounced:"Brevo bounced"},
 checks:{websiteLive:"Official website live",pharmaFactory:"Pharma factory / CDMO",evidenceUrl:"Glass product evidence URL",productMatch:"Exact product match",
 verifiedEmail:"Verified email",whatsapp:"WhatsApp found",linkedin:"LinkedIn found",decisionMaker:"Decision maker found"},
-checklist:"Verification checklist",platform:"Platform outreach",platformNote:"Click a platform to see who was contacted, with full details. Grand total = all platforms sent today.",grandTotal:"Grand total sent today",sentToday:"sent today",totalSent:"total",noPlatform:"No outreach on this platform yet.",addOutreach:"Add outreach",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
+checklist:"Verification checklist",platform:"Platform outreach",platformNote:"Click a platform (WhatsApp / Email / LinkedIn / Facebook / Instagram) to see who replied and who was messaged. Counts are distinct companies; duplicates are merged. Human replies only count; AUTO never counts.",grandTotal:"Grand total sent today",sentToday:"sent today",totalSent:"total",noPlatform:"No outreach on this platform yet.",addOutreach:"Add outreach",channelReport:"WhatsApp + Email Report",channelNote:"Who received WhatsApp, who received email, and Brevo email analytics (delivered / opened / clicked / bounced). Muse updates Brevo analytics after each email campaign. Auto replies are marked AUTO and do not count as replies; only human replies count.",waSent:"WhatsApp sent",emailSent:"Email sent",brevoDelivered:"Brevo delivered",brevoOpened:"Brevo opened",brevoClicked:"Brevo clicked",brevoBounced:"Brevo bounced",notYet:"Not yet",sentOn:"Sent",campaign:"Brevo campaign"},
 zh:{sub:"医药玻璃瓶 · 安瓿 · 口服液瓶客户",login:"登录",loginSub:"仅限管理员和老板查看账户。不开放公开注册。",
 email:"邮箱",password:"密码",logout:"退出登录",admin:"管理员（可编辑）",viewer:"查看者（只读）",
 daily:"每日客户",researched:"今日调研客户",contactedToday:"今日已联系",
@@ -235,7 +245,7 @@ verification_status:"核实状态",stage:"阶段",priority:"优先级",next_acti
 last_contacted_date:"上次联系日期",notes:"备注",researched_on:"调研日期",source:"来源",whatsapp_status:"WhatsApp 状态",email_status:"邮件状态",brevo_campaign:"Brevo 活动",brevo_delivered:"Brevo 已送达",brevo_opened:"Brevo 已打开",brevo_clicked:"Brevo 已点击",brevo_bounced:"Brevo 退信"},
 checks:{websiteLive:"官网正常",pharmaFactory:"制药工厂/CDMO",evidenceUrl:"玻璃产品证据链接",productMatch:"产品精确匹配",
 verifiedEmail:"邮箱已核实",whatsapp:"已找到 WhatsApp",linkedin:"已找到 LinkedIn",decisionMaker:"已找到决策人"},
-checklist:"核实清单",platform:"平台开发",platformNote:"点击平台查看联系了谁及全部详情。总计 = 今日所有平台发送总数。",grandTotal:"今日发送总计",sentToday:"今日发送",totalSent:"累计",noPlatform:"该平台暂无开发记录。",addOutreach:"添加记录",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
+checklist:"核实清单",platform:"平台开发",platformNote:"点击平台（WhatsApp / 邮件 / LinkedIn / Facebook / Instagram）查看谁已回复、谁已发送。按公司去重计数；只有真人回复计数，AUTO 不计数。",grandTotal:"今日发送总计",sentToday:"今日发送",totalSent:"累计",noPlatform:"该平台暂无开发记录。",addOutreach:"添加记录",channelReport:"WhatsApp + 邮件报告",channelNote:"谁收到了 WhatsApp、谁收到了邮件，以及 Brevo 邮件数据（已送达 / 已打开 / 已点击 / 退信）。每次邮件活动后由 Muse 更新 Brevo 数据。自动回复标记为 AUTO，不计为回复；只有真人回复才计数。",waSent:"WhatsApp 已发送",emailSent:"邮件已发送",brevoDelivered:"Brevo 已送达",brevoOpened:"Brevo 已打开",brevoClicked:"Brevo 已点击",brevoBounced:"Brevo 退信",notYet:"尚未",sentOn:"发送于",campaign:"Brevo 活动"}
 };
 
 let lang = localStorage.getItem("quanshun_crm_lang") || "en";
@@ -271,7 +281,7 @@ function applyI18n(){
   $("loginTitle").textContent=x.login; $("loginSub").textContent=x.loginSub;
   $("emailLabel").textContent=x.email; $("passLabel").textContent=x.password; $("loginBtn").textContent=x.login;
   $("logoutBtn").textContent=x.logout;
-  $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("platformTitle")){$("platformTitle").textContent=x.platform; $("platformNote").textContent=x.platformNote;} if($("channelTitle")){$("channelTitle").textContent=x.channelReport; $("channelNote").textContent=x.channelNote;} $("researchedLabel").textContent=x.researched;
+  $("dailyTitle").textContent=x.daily; if($("timingTitle")){$("timingTitle").textContent=x.timing; $("timingNote").textContent=x.timingNote;} if($("platformTitle")){$("platformTitle").textContent=x.platform; $("platformNote").textContent=x.platformNote;} $("researchedLabel").textContent=x.researched;
   $("contactedLabel").textContent=x.contactedToday; $("dailyNote").textContent=x.dailyNote;
   $("fSearch").placeholder=x.search;
   
@@ -335,7 +345,7 @@ $("loginForm").addEventListener("submit", async e=>{
 });
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
-function renderAll(){ renderDateBar(); renderUpload(); renderStats(); renderPlatforms(); renderTiming(); renderChannel(); renderFilters(); renderLeads(); renderActivities();
+function renderAll(){ renderDateBar(); renderUpload(); renderStats(); renderPlatforms(); renderTiming(); renderFilters(); renderLeads(); renderActivities();
   if(selectedId && leads.some(l=>l.id===selectedId)) renderDetail(selectedId); }
 
 
@@ -354,8 +364,8 @@ function renderDateBar(){
   $("dateNote").textContent=zh?"点击日期，查看当天全部客户、平台开发和活动。":"Click a date to see all leads, platform outreach and activity for that day.";
   const btn=(d,label)=>'<button class="btn '+(selectedDate===d?"":"ghost ")+'small" onclick="selectDate(\''+d+'\')">'+esc(label)+'</button>';
   el.innerHTML=btn("",zh?"全部日期":"All dates")+allDates().map(d=>{
-    const n=leads.filter(l=>l.researched_on===d).length;
-    const o=platformLogs.filter(r=>r.activity_date===d&&r.direction==="Outbound").length;
+    const n=new Set(leads.filter(l=>l.researched_on===d).map(l=>normCo(l.company))).size;
+    const o=new Set(platformLogs.filter(r=>r.activity_date===d&&r.direction==="Outbound").map(r=>normCo(r.company))).size;
     return btn(d,d+" · "+n+" leads · "+o+" outreach");
   }).join("");
 }
@@ -424,61 +434,129 @@ async function importLeads(){
   flash(t().saved); await loadData();
 }
 
+
+/* ===== honest distinct counting (2026-12-22) ===== */
+const normCo=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[.,]/g,"");
+const isAutoTxt=v=>/\bauto\b|automatic|bot reply|auto reply/i.test(String(v||""));
+const isHumanReplyTxt=v=>/human reply|replied|reply received|responded/i.test(String(v||""))&&!isAutoTxt(v);
+function dedupeRows(rows){
+  const seen=new Map();
+  for(const r of rows){
+    const k=normCo(r.company)+"|"+(r.activity_date||"")+"|"+(r.platform||"");
+    const prev=seen.get(k);
+    const score=x=>String(x.result||"").length+String(x.summary||"").length+(x.profile_url?20:0)+(x.post_url?20:0);
+    if(!prev||score(r)>score(prev)) seen.set(k,r);
+  }
+  return [...seen.values()];
+}
+function allCompanyKeys(){
+  const set=new Set();
+  leads.forEach(l=>{if(l.company)set.add(normCo(l.company));});
+  platformLogs.forEach(r=>{if(r.company)set.add(normCo(r.company));});
+  return set;
+}
+function contactedKeys(date){
+  const set=new Set();
+  platformLogs.filter(r=>r.direction==="Outbound"&&(!date||r.activity_date===date)).forEach(r=>{if(r.company)set.add(normCo(r.company));});
+  activities.filter(a=>a.direction==="Outbound"&&(!date||a.activity_date===date)).forEach(a=>{const l=leads.find(v=>v.id===a.lead_id);if(l)set.add(normCo(l.company));});
+  if(!date) leads.filter(l=>["Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).forEach(l=>set.add(normCo(l.company)));
+  return set;
+}
+function humanReplyKeys(date){
+  const set=new Set();
+  activities.filter(a=>a.direction==="Inbound"&&(!date||a.activity_date===date)&&!isAutoTxt(a.summary+" "+a.result)).forEach(a=>{const l=leads.find(v=>v.id===a.lead_id);if(l)set.add(normCo(l.company));});
+  platformLogs.filter(r=>(!date||r.activity_date===date)&&isHumanReplyTxt(r.result+" "+r.summary)).forEach(r=>{if(r.company)set.add(normCo(r.company));});
+  if(!date) leads.filter(l=>["Replied","Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).forEach(l=>set.add(normCo(l.company)));
+  return set;
+}
+function dueLeads(){
+  const today=todayStr();
+  return leads.filter(l=>l.next_follow_up_date&&l.next_follow_up_date<=today&&!["Won","Lost"].includes(l.stage)&&((l.whatsapp_status||"").trim()||(l.email_status||"").trim()||l.whatsapp||l.email));
+}
+
 function renderStats(){
-  const today=todayStr(), x=t();
-  const contactedStages=["Contacted","Replied","Catalog Sent","Quotation","Negotiation","Won"];
-  const humanReplyIds=new Set(activities.filter(a=>a.direction==="Inbound"&&!/auto/i.test(a.summary+" "+a.result)).map(a=>a.lead_id));
+  const today=todayStr(), x=t(), zh=lang==="zh";
+  const viewDate=selectedDate||today;
   const stats=[
-    [x.total, leads.length, ""],
-    [x.apass, leads.filter(l=>String(l.verification_status).startsWith("A-PASS")).length, "good"],
-    [x.contacted, leads.filter(l=>contactedStages.includes(l.stage)).length, ""],
-    [x.replies, leads.filter(l=>humanReplyIds.has(l.id)||["Catalog Sent","Quotation","Negotiation","Won"].includes(l.stage)).length, "good"],
-    [x.due, leads.filter(l=>l.next_follow_up_date && l.next_follow_up_date<=today && !["Won","Lost"].includes(l.stage) && ((l.whatsapp_status||"").trim()||(l.email_status||"").trim()||l.whatsapp||l.email)).length, "warn"]
+    [x.total, allCompanyKeys().size, ""],
+    [x.contacted, contactedKeys(selectedDate||null).size, ""],
+    [(zh?"真人回复":"Human replies"), humanReplyKeys(selectedDate||null).size, "good"],
+    [x.due, dueLeads().length, "warn"],
+    [(zh?"今日联系（去重）":"Contacted today (distinct)"), contactedKeys(viewDate).size, ""]
   ];
   $("statsGrid").innerHTML = stats.map(s=>'<div class="stat '+s[2]+'"><div class="n">'+s[1]+'</div><div class="l">'+esc(s[0])+'</div></div>').join("");
-  const viewDate=selectedDate||today; const researchedToday = leads.filter(l=>l.researched_on===viewDate).length;
-  const contactedToday = leads.filter(l=>l.last_contacted_date===viewDate).length;
+  const researchedToday = new Set(leads.filter(l=>l.researched_on===viewDate).map(l=>normCo(l.company))).size;
+  const contactedToday = contactedKeys(viewDate).size;
   $("researchedNum").textContent = researchedToday;
   $("contactedNum").textContent = contactedToday;
   $("researchedBar").style.width = researchedToday? "100%":"0%";
   $("contactedBar").style.width = contactedToday? "100%":"0%";
+  renderDueList();
+}
+function renderDueList(){
+  let el=$("dueList");
+  if(!el){ const sec=document.createElement("section"); sec.className="card"; sec.id="dueCard";
+    sec.innerHTML='<h2 id="dueTitle"></h2><div id="dueList"></div>';
+    $("statsGrid").after(sec); el=$("dueList"); }
+  const zh=lang==="zh"; $("dueTitle").textContent=zh?"到期跟进（仅 WhatsApp / 邮件）":"Follow-ups due (WhatsApp / Email only)";
+  const rows=dueLeads();
+  el.innerHTML=rows.length?rows.map(l=>'<div style="border-bottom:1px solid var(--line);padding:8px 0"><strong>'+esc(l.company)+'</strong> <span class="muted">'+esc(l.country||"")+' · '+(zh?"到期":"due")+' '+esc(l.next_follow_up_date)+'</span><br><span class="muted">'+esc(l.next_action||"")+'</span></div>').join("")
+    :'<p class="muted">'+(zh?"没有到期跟进。":"No follow-ups due.")+'</p>';
 }
 
-function platformRows(pl){ return platformLogs.filter(r=>r.platform===pl && r.direction==="Outbound"); }
+function platformRows(pl){ return dedupeRows(platformLogs.filter(r=>r.platform===pl && r.direction==="Outbound")); }
 function renderPlatforms(){
-  const el=$("platformGrid"); if(!el) return; const x=t(), today=todayStr();
-  let grand=0;
+  const el=$("platformGrid"); if(!el) return; const x=t(), today=todayStr(), zh=lang==="zh";
+  const viewDate=selectedDate||today;
   el.innerHTML=PLATFORMS.map(pl=>{
-    const rows=platformRows(pl), td=rows.filter(r=>r.activity_date===(selectedDate||today)).length; grand+=td;
-    const active=selectedPlatform===pl?' style="outline:2px solid var(--accent);cursor:pointer"':' style="cursor:pointer"';
-    return '<div class="stat"'+active+' onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+rows.length+' '+esc(x.totalSent)+'</div></div>';
-  }).join("")+'<div class="stat good"><div class="n">'+grand+'</div><div class="l"><strong>'+esc(x.grandTotal)+'</strong></div></div>';
+    const rows=platformRows(pl);
+    const td=new Set(rows.filter(r=>r.activity_date===viewDate).map(r=>normCo(r.company))).size;
+    const total=new Set(rows.map(r=>normCo(r.company))).size;
+    const replies=new Set(rows.filter(r=>isHumanReplyTxt(r.result+" "+r.summary)).map(r=>normCo(r.company))).size;
+    return '<div class="stat clickable'+(selectedPlatform===pl?" active":"")+'" onclick="selectPlatform(\''+pl+'\')"><div class="n">'+td+'</div><div class="l"><strong>'+pl+'</strong><br>'+esc(x.sentToday)+' · '+total+' '+(zh?"家公司累计":"companies total")+'<br><span class="chip reply">'+replies+' '+(zh?"真人回复":"human replies")+'</span></div></div>';
+  }).join("")+'<div class="stat good"><div class="n">'+contactedKeys(viewDate).size+'</div><div class="l"><strong>'+esc(x.grandTotal)+'</strong><br>'+(zh?"去重公司数":"distinct companies")+'</div></div>';
   renderPlatformDetail();
 }
 function selectPlatform(pl){ selectedPlatform=pl; renderPlatforms(); }
+function rowStatus(r){
+  const txt=(r.result||"")+" "+(r.summary||"");
+  if(/bounc|550|recipient rejected|not received/i.test(txt)) return '<span class="chip bounced">BOUNCED — not received / 退信未收到</span>';
+  if(normCo(r.company)==="montana"&&r.platform==="Email"&&/catalog/i.test(txt)) return '<span class="chip bounced">BOUNCED 550 — catalog NOT received / 目录未收到</span>';
+  if(isHumanReplyTxt(txt)) return '<span class="chip reply">HUMAN REPLY / 真人回复</span>';
+  if(isAutoTxt(txt)) return '<span class="chip auto">AUTO — not counted / 自动回复不计数</span>';
+  return '<span class="chip">Messaged / 已发送</span>';
+}
+function platformTable(rows,x){
+  if(!rows.length) return '<p class="muted">—</p>';
+  const dates=[...new Set(rows.map(r=>r.activity_date||"—"))].sort().reverse();
+  return dates.map(d=>{
+    const dr=rows.filter(r=>(r.activity_date||"—")===d);
+    return '<h4 style="margin:14px 0 6px">'+esc(d)+' · '+new Set(dr.map(r=>normCo(r.company))).size+' companies</h4>'
+      +'<div style="overflow:auto"><table><thead><tr><th>'+esc(x.company)+'</th><th>'+esc(x.contact)+'</th><th>Outreach</th><th>Result</th><th>Status</th><th>Profile link</th><th>Post link</th></tr></thead><tbody>'
+      +dr.map(r=>'<tr><td><strong>'+esc(r.company||"")+'</strong></td><td>'+esc(r.contact_name||"—")+'</td><td>'+esc(r.summary||"")+'</td><td>'+esc(r.result||"—")+'</td><td>'+rowStatus(r)+'</td><td>'+(r.profile_url?'<a href="'+esc(r.profile_url)+'" target="_blank" rel="noopener">Profile</a>':"—")+'</td><td>'+(r.post_url?'<a href="'+esc(r.post_url)+'" target="_blank" rel="noopener">Post</a>':"—")+'</td></tr>').join("")
+      +'</tbody></table></div>';
+  }).join("");
+}
 function renderPlatformDetail(){
-  const el=$("platformDetail"); if(!el) return; const x=t();
-  const rows=platformLogs.filter(r=>r.platform===selectedPlatform&&(!selectedDate||r.activity_date===selectedDate));
-  let h='<div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(selectedPlatform)+'</h3>'
+  const el=$("platformDetail"); if(!el) return; const x=t(), zh=lang==="zh";
+  const rows=dedupeRows(platformLogs.filter(r=>r.platform===selectedPlatform&&(!selectedDate||r.activity_date===selectedDate)));
+  const replied=rows.filter(r=>isHumanReplyTxt((r.result||"")+" "+(r.summary||"")));
+  const messaged=rows.filter(r=>!replied.includes(r));
+  let h='<div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(selectedPlatform)+' — '
+    +new Set(rows.map(r=>normCo(r.company))).size+' '+(zh?"家公司（去重）":"companies (distinct)")+'</h3>'
     +(rows.length?'<button class="btn ghost small" onclick="downloadPlatformCSV()">Download CSV</button>':'')+'</div>';
   if(!rows.length) h+='<p class="muted">'+esc(x.noPlatform)+'</p>';
   else{
-    const dates=[...new Set(rows.map(r=>r.activity_date||"—"))];
-    h+=dates.map(d=>{
-      const dr=rows.filter(r=>(r.activity_date||"—")===d);
-      return '<h4 style="margin:14px 0 6px">'+esc(d)+' · '+dr.length+' leads</h4>'
-        +'<div style="overflow:auto"><table><thead><tr><th>'+esc(x.company)+'</th><th>'+esc(x.contact)+'</th><th>Outreach</th><th>Result</th><th>Profile link</th><th>Post link</th></tr></thead><tbody>'
-        +dr.map(r=>'<tr><td><strong>'+esc(r.company||"")+'</strong></td><td>'+esc(r.contact_name||"—")+'</td><td>'+esc(r.summary||"")+'</td><td>'+esc(r.result||"—")+'</td><td>'+(r.profile_url?'<a href="'+esc(r.profile_url)+'" target="_blank" rel="noopener">Profile</a>':"—")+'</td><td>'+(r.post_url?'<a href="'+esc(r.post_url)+'" target="_blank" rel="noopener">Post</a>':"—")+'</td></tr>').join("")
-        +'</tbody></table></div>';
-    }).join("");
+    h+='<div class="replybox"><h3 style="margin:0 0 6px">✅ '+(zh?"已回复（真人）":"Replied (human)")+' · '+new Set(replied.map(r=>normCo(r.company))).size+'</h3>'+platformTable(replied,x)+'</div>';
+    h+='<div class="msgbox"><h3 style="margin:0 0 6px">📩 '+(zh?"已发送消息":"Messaged")+' · '+new Set(messaged.map(r=>normCo(r.company))).size+'</h3>'+platformTable(messaged,x)+'</div>';
   }
   if(isAdmin()){
     h+='<div class="formgrid" style="margin-top:12px">'
       +'<input id="poCompany" placeholder="Company"><input id="poContact" placeholder="Contact name">'
       +'<input id="poDate" type="date" value="'+todayStr()+'"><input id="poSummary" placeholder="What was sent">'
-      +'<input id="poResult" placeholder="Result / reply">'
-      +'<input id="poProfile" placeholder="'+(lang==="zh"?"主页链接 Profile link":"Profile link")+'">'
-      +'<input id="poPost" placeholder="'+(lang==="zh"?"帖子链接 Post link":"Post link")+'"></div>'
+      +'<input id="poResult" placeholder="Result / reply (write HUMAN REPLY or AUTO)">'
+      +'<input id="poProfile" placeholder="Profile link">'
+      +'<input id="poPost" placeholder="Post link"></div>'
       +'<button class="btn small" style="margin-top:10px" onclick="addPlatformOutreach()">'+esc(x.addOutreach)+'</button>';
   }
   el.innerHTML=h;
@@ -617,29 +695,6 @@ function activityHtml(a){
     (a.created_by?" · "+esc(a.created_by):"")+"</span><br>"+esc(a.summary)+
     (a.result?'<br><span class="muted">'+esc(a.result)+"</span>":"")+
     (a.next_follow_up_date?'<br><span class="muted">→ '+esc(a.next_follow_up_date)+"</span>":"")+"</div>";
-}
-function latestAct(leadId, channel){
-  const list=activities.filter(a=>a.lead_id===leadId&&a.channel===channel&&a.direction==="Outbound")
-    .sort((a,b)=>String(b.activity_date).localeCompare(String(a.activity_date)));
-  return list[0]||null;
-}
-function yesNo(v){ return v===true?"✅":(v===false?"—":"—"); }
-function renderChannel(){
-  const head=$("channelHead"); if(!head) return; const x=t();
-  const waCount=leads.filter(l=>latestAct(l.id,"WhatsApp")||/sent|delivered|replied/i.test(l.whatsapp_status||"")).length;
-  const emCount=leads.filter(l=>latestAct(l.id,"Email")||/sent|delivered|opened/i.test(l.email_status||"")).length;
-  const stats=[[x.waSent,waCount+" / "+leads.length],[x.emailSent,emCount+" / "+leads.length],
-    [x.brevoDelivered,leads.filter(l=>l.brevo_delivered).length],[x.brevoOpened,leads.filter(l=>l.brevo_opened).length],
-    [x.brevoClicked,leads.filter(l=>l.brevo_clicked).length],[x.brevoBounced,leads.filter(l=>l.brevo_bounced).length]];
-  $("channelStats").innerHTML=stats.map(st=>'<span class="chip"><strong>'+esc(st[1])+"</strong> "+esc(st[0])+"</span>").join("");
-  head.innerHTML=[x.company,x.country,"WhatsApp","Email",x.brevoDelivered,x.brevoOpened,x.brevoClicked,x.brevoBounced,x.campaign]
-    .map(h=>"<th>"+esc(h)+"</th>").join("");
-  $("channelBody").innerHTML=leads.map(l=>{
-    const wa=latestAct(l.id,"WhatsApp"), em=latestAct(l.id,"Email");
-    const waTxt=wa?("✅ "+x.sentOn+" "+wa.activity_date):(l.whatsapp_status?esc(l.whatsapp_status):"— "+x.notYet);
-    const emTxt=em?("✅ "+x.sentOn+" "+em.activity_date):(l.email_status?esc(l.email_status):"— "+x.notYet);
-    return "<tr><td><strong>"+esc(l.company)+"</strong></td><td>"+esc(l.country)+"</td><td>"+waTxt+"</td><td>"+emTxt+"</td><td>"+yesNo(l.brevo_delivered)+"</td><td>"+yesNo(l.brevo_opened)+"</td><td>"+yesNo(l.brevo_clicked)+"</td><td>"+yesNo(l.brevo_bounced)+"</td><td>"+esc(l.brevo_campaign||"—")+"</td></tr>";
-  }).join("");
 }
 function renderActivities(){
   $("activitiesList").innerHTML = activities.filter(a=>!selectedDate||a.activity_date===selectedDate).slice(0,50).map(activityHtml).join("") ||
