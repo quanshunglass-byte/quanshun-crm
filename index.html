@@ -847,7 +847,7 @@ function renderDateSummary(){
   var box=document.getElementById("dateSummary");
   if(!box){box=document.createElement("div");box.id="dateSummary";box.style.cssText="margin-top:12px;padding:10px 14px;border:1px solid #cfe3e8;border-radius:12px;background:#f2f8fa;font-size:14px;line-height:1.6";bar.parentNode.insertBefore(box,bar.nextSibling);}
   if(!selectedDate){box.style.display="none";box.textContent="";return;}
-  function count(p){var s=new Set();platformLogs.forEach(function(r){if(r.platform===p&&r.direction==="outbound"&&r.contact_date===selectedDate){var k=normCo(r.company);if(k)s.add(k);}});return s.size;}
+  function count(p){var s=new Set();platformLogs.forEach(function(r){if(r.platform===p&&r.direction==="Outbound"&&r.activity_date===selectedDate){var k=normCo(r.company);if(k)s.add(k);}});return s.size;}
   var zh=(lang==="zh");
   var items=[[zh?"客户总数":"Total leads",researchedKeys(selectedDate).size],["WhatsApp",count("WhatsApp")],[zh?"邮件":"Email",count("Email")],["Facebook",count("Facebook")],["LinkedIn",count("LinkedIn")]];
   box.style.display="";
