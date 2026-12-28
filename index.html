@@ -881,3 +881,28 @@ renderAll=function(){_renderAllToday();renderTodayOutreach();};
 renderTodayOutreach();
 })();
 </script>
+<script>/* Today outreach detail: click Total/Facebook/Email/WhatsApp/LinkedIn today cards to list who was contacted today. Additive only; nothing else changed. */
+(function(){
+var PL=['Total','Facebook','Email','WhatsApp','LinkedIn'];
+var sel=null;
+function e(s){return esc(s==null?'':s);}
+function link(u,label){u=String(u||'').trim();return /^https?:\/\//i.test(u)?'<a href="'+e(u)+'" target="_blank" rel="noopener">'+label+'</a>':'';}
+function rowsFor(p){var today=todayStr();var rows=platformLogs.filter(function(r){return r.direction==='Outbound'&&r.activity_date===today&&(p==='Total'||r.platform===p);});rows=(typeof dedupeRows==='function')?dedupeRows(rows):rows;var order={Facebook:1,Email:2,WhatsApp:3,LinkedIn:4};rows.sort(function(a,b){return (order[a.platform]||9)-(order[b.platform]||9)||String(a.company||'').localeCompare(String(b.company||''));});return rows;}
+function contactFor(r){if(r.contact_name)return r.contact_name;var l=leads.find(function(x){return normCo(x.company)===normCo(r.company);});return l?(l.dm_name||''):'';}
+function detailBox(){var box=document.getElementById('todayOutreach');if(!box||!box.parentNode)return null;var d=document.getElementById('todayOutreachDetail');if(!d){d=document.createElement('div');d.id='todayOutreachDetail';box.parentNode.insertBefore(d,box.nextSibling);}return d;}
+function renderDetail(){var d=detailBox();if(!d)return;if(!sel){d.innerHTML='';d.style.display='none';return;}var zh=(lang==='zh');var rows=rowsFor(sel);var distinct=new Set(rows.map(function(r){return normCo(r.company);})).size;var label=sel==='Total'?(zh?'总计':'Total'):sel;
+var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px">';
+h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-weight:700;font-size:15px">'+e(label)+' — '+(zh?'今日外联':'today outreach')+' · '+e(todayStr())+' · '+distinct+' '+(zh?'家不同公司':'distinct companies')+(rows.length!==distinct?' · '+rows.length+' '+(zh?'条记录':'records'):'')+'</div><button type="button" class="btn ghost small" data-today-close="1">'+(zh?'关闭':'Close')+'</button></div>';
+if(!rows.length){h+='<p class="muted" style="margin:10px 0 0">'+(zh?'今日没有通过 '+e(label)+' 发送外联。':'No '+e(label)+' outreach sent today.')+'</p>';}
+else{h+='<div style="overflow:auto;margin-top:10px"><table><thead><tr>'+(sel==='Total'?'<th>'+(zh?'平台':'Platform')+'</th>':'')+'<th>'+(zh?'公司':'Company')+'</th><th>'+(zh?'联系人':'Contact')+'</th><th>'+(zh?'已发送消息':'Message sent')+'</th><th>'+(zh?'结果':'Result')+'</th><th>'+(zh?'链接':'Links')+'</th></tr></thead><tbody>';
+h+=rows.map(function(r,i){var links=[link(r.profile_url,zh?'主页':'Profile'),link(r.post_url,zh?'帖子':'Post')].filter(Boolean).join(' · ');return '<tr data-today-row="'+e(r.platform||'')+'">'+(sel==='Total'?'<td><span class="chip">'+e(r.platform||'—')+'</span></td>':'')+'<td><strong>'+(i+1)+'. '+e(r.company||'—')+'</strong></td><td>'+e(contactFor(r)||'—')+'</td><td style="min-width:220px">'+e(r.summary||'—')+'</td><td style="min-width:160px">'+e(r.result||'—')+'</td><td style="white-space:nowrap">'+(links||'—')+'</td></tr>';}).join('');
+h+='</tbody></table></div>';}
+h+='</div>';d.style.display='';d.innerHTML=h;}
+function enhance(){var box=document.getElementById('todayOutreach');if(!box)return;var grid=box.children[1];if(!grid)return;Array.prototype.forEach.call(grid.children,function(c,i){var p=PL[i];if(!p)return;c.setAttribute('data-today-platform',p);c.setAttribute('role','button');c.setAttribute('tabindex','0');c.title=(lang==='zh'?'点击查看今日明细':'Click to see today detail');c.style.cursor='pointer';c.style.outline=(sel===p?'3px solid var(--teal)':'');c.style.outlineOffset='-3px';});detailBox();}
+function pick(p){sel=(sel===p?null:p);enhance();renderDetail();}
+document.addEventListener('click',function(ev){var close=ev.target.closest&&ev.target.closest('[data-today-close]');if(close){sel=null;enhance();renderDetail();return;}var c=ev.target.closest&&ev.target.closest('#todayOutreach [data-today-platform]');if(c)pick(c.getAttribute('data-today-platform'));});
+document.addEventListener('keydown',function(ev){if(ev.key!=='Enter'&&ev.key!==' ')return;var c=ev.target.closest&&ev.target.closest('#todayOutreach [data-today-platform]');if(c){ev.preventDefault();pick(c.getAttribute('data-today-platform'));}});
+var _ra=renderAll;renderAll=function(){_ra();enhance();if(sel)renderDetail();};
+enhance();
+})();
+</script>
