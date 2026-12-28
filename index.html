@@ -858,3 +858,26 @@ renderAll=function(){_renderAll();renderDateSummary();};
 renderDateSummary();
 })();
 </script>
+<script>/* Today outreach: compact distinct-company cards below Daily leads. Additive only; nothing else changed. */
+(function(){
+function renderTodayOutreach(){
+var title=document.getElementById('dailyTitle'); if(!title) return;
+var card=title.closest('.card'); if(!card||!card.parentNode) return;
+var box=document.getElementById('todayOutreach');
+if(!box){box=document.createElement('div');box.id='todayOutreach';card.parentNode.insertBefore(box,card.nextSibling);}
+var today=todayStr(); var zh=(lang==='zh');
+function keys(p){var s=new Set();platformLogs.forEach(function(r){if(r.platform===p&&r.direction==='Outbound'&&r.activity_date===today){var k=normCo(r.company);if(k)s.add(k);}});return s;}
+var fb=keys('Facebook'),em=keys('Email'),wa=keys('WhatsApp'),li=keys('LinkedIn');
+var all=new Set();[fb,em,wa,li].forEach(function(s){s.forEach(function(k){all.add(k);});});
+var sent=zh?'今日已发送':'sent today';
+var items=[[zh?'总计':'Total',all.size,zh?'今日不同公司':'distinct companies today'],['Facebook',fb.size,sent],['Email',em.size,sent],['WhatsApp',wa.size,sent],['LinkedIn',li.size,sent]];
+box.innerHTML='<div style="font-weight:700;font-size:15px;margin:2px 0 8px">'+(zh?'今日外联':'Today outreach')+' <span style="color:var(--muted);font-weight:400;font-size:13px">'+today+'</span></div>'
++'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px">'
++items.map(function(x){return '<div style="background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(20,40,60,.05)"><div style="font-size:26px;font-weight:800;color:var(--teal2)">'+x[1]+'</div><div style="font-weight:700;font-size:14px">'+x[0]+'</div><div style="color:var(--muted);font-size:13px">'+x[2]+'</div></div>';}).join('')
++'</div>';
+}
+var _renderAllToday=renderAll;
+renderAll=function(){_renderAllToday();renderTodayOutreach();};
+renderTodayOutreach();
+})();
+</script>
