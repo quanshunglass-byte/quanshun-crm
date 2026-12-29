@@ -842,16 +842,16 @@ init();
 </html>
 <script>/* Date summary: compact counts directly below View by date. Counts only; nothing else changed. */
 (function(){
-function renderDateSummary(){
+var dateCardsHidden=false,dateCardsFor=null;function renderDateSummary(){
   var bar=document.getElementById("dateBar"); if(!bar) return;
   var box=document.getElementById("dateSummary");
   if(!box){box=document.createElement("div");box.id="dateSummary";box.style.cssText="margin-top:12px;padding:10px 14px;border:1px solid #cfe3e8;border-radius:12px;background:#f2f8fa;font-size:14px;line-height:1.6";bar.parentNode.insertBefore(box,bar.nextSibling);}
-  if(!selectedDate){box.style.display="none";box.textContent="";return;}
-  function count(p){var s=new Set();platformLogs.forEach(function(r){if(r.platform===p&&r.direction==="Outbound"&&r.activity_date===selectedDate){var k=normCo(r.company);if(k)s.add(k);}});return s.size;}
+  if(!selectedDate){box.style.display="none";box.textContent="";dateCardsFor=null;dateCardsHidden=false;return;}
+  function keys(p){var s=new Set();platformLogs.forEach(function(r){if(r.platform===p&&r.direction==="Outbound"&&r.activity_date===selectedDate){var k=normCo(r.company);if(k)s.add(k);}});return s;}
   var zh=(lang==="zh");
-  var items=[[zh?"客户总数":"Total leads",researchedKeys(selectedDate).size],["WhatsApp",count("WhatsApp")],[zh?"邮件":"Email",count("Email")],["Facebook",count("Facebook")],["LinkedIn",count("LinkedIn")]];
+  var fb=keys("Facebook"),em=keys("Email"),wa=keys("WhatsApp"),li=keys("LinkedIn");var all=new Set();[fb,em,wa,li].forEach(function(s){s.forEach(function(k){all.add(k);});});var items=[[zh?"客户总数":"Total leads",researchedKeys(selectedDate).size],["WhatsApp",wa.size],[zh?"邮件":"Email",em.size],["Facebook",fb.size],["LinkedIn",li.size]];
   box.style.display="";
-  box.textContent=selectedDate+(zh?" 汇总：":" summary: ")+items.map(function(x){return x[0]+" "+x[1];}).join(" · ");
+  box.textContent=selectedDate+(zh?" 汇总：":" summary: ")+items.map(function(x){return x[0]+" "+x[1];}).join(" · ");if(dateCardsFor!==selectedDate){dateCardsFor=selectedDate;dateCardsHidden=false;}if(!bar.dataset.dateCardsHook){bar.dataset.dateCardsHook="1";bar.addEventListener("click",function(e){if(e.target.closest("button"))dateCardsHidden=false;},true);}if(!dateCardsHidden){var sent=zh?"当日已发送":"sent on "+selectedDate;var cards=[[zh?"总计":"Total",all.size,zh?"当日不同公司":"distinct companies on "+selectedDate],["Facebook",fb.size,sent],[zh?"邮件":"Email",em.size,sent],["WhatsApp",wa.size,sent],["LinkedIn",li.size,sent]];var wrap=document.createElement("div");wrap.id="dateOutreachCards";wrap.style.marginTop="10px";wrap.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 8px"><div style="font-weight:700;font-size:15px">'+selectedDate+(zh?" 外联":" outreach")+'</div><button type="button" id="dateCardsHide" class="btn ghost small">'+(zh?"隐藏":"Hide")+'</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">'+cards.map(function(x){return '<div style="background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:12px"><div style="font-size:26px;font-weight:800;line-height:1.1">'+x[1]+'</div><div style="font-weight:700;margin-top:2px">'+x[0]+'</div><div style="color:var(--muted);font-size:12px">'+x[2]+'</div></div>';}).join("")+'</div>';box.appendChild(wrap);document.getElementById("dateCardsHide").onclick=function(){dateCardsHidden=true;renderDateSummary();};}
 }
 var _renderAll=renderAll;
 renderAll=function(){_renderAll();renderDateSummary();};
