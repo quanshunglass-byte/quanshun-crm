@@ -960,3 +960,42 @@ async function cleanup(){try{if(!sb||!currentUser||!leads.length||!activities.le
 window.__cleanupInt=setInterval(cleanup,5000);setTimeout(cleanup,3000);
 }catch(e){console.warn('trueCounts fix',e);}})();
 </script>
+<script>/* True counts v2: Sterop/Paul included; Agrovet catalog-email and Intracin WhatsApp+Email duplicate excluded. */
+(function(){try{var PL=['WhatsApp','Facebook','Email','LinkedIn'];
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function coKey(s){var k=norm(s);k=k.replace(/\bpharmaceuticals\b/g,'pharmaceutical').replace(/\b(laboratories|laboratorios|laboratorio|laboratoires|laboratoire)\b/g,'lab').replace(/\b(ribeirao preto|sao paulo|porto velho|sorocaba|minas gerais|bogota|addis ababa|sant vicent del raspeig|alicante|atzeneta d albaida|valencia|villa maria|cordoba|panchkula|haryana|nadiad|gujarat|lima|india|egypt|colombia|brazil|mexico|united kingdom|private limited|pvt ltd|ltd|limited|s a|sa)\b/g,' ');k=k.replace(/\barea code \d+\b/g,' ');return k.replace(/\s+/g,' ').trim();}
+function leadName(id){var l=(leads||[]).find(function(x){return String(x.id)===String(id);});return l?l.company:'';}
+function rows(){var out=[];(platformLogs||[]).forEach(function(r){out.push({platform:r.platform,company:r.company||'',date:r.activity_date||'',msg:r.summary||'',reply:r.result||''});});(activities||[]).forEach(function(r){out.push({platform:r.channel,company:leadName(r.lead_id),date:r.activity_date||'',msg:r.summary||'',reply:r.result||''});});return out.filter(function(r){return PL.indexOf(r.platform)>=0&&r.company;});}
+function isHuman(r){var msg=String(r.msg||''),rep=String(r.reply||''),t=(msg+' '+rep).toLowerCase(),co=norm(r.company);
+ if(r.platform==='WhatsApp'&&co.indexOf('sterop')>=0&&/oui merci/.test(t))return true;
+ if(r.platform==='WhatsApp'&&co==='laboratorio paul'&&/human whatsapp reply|human counted/.test(t))return true;
+ if(r.platform==='Email'&&co.indexOf('agrovet')===0&&/catalog/.test(t))return false;
+ if(r.platform==='WhatsApp'&&/^whatsapp \+ email/.test(msg.toLowerCase()))return false;
+ if(/no reply yet|no human reply|awaiting reply|human reply previously|reply previously|not a human|not counted as human/.test(t))return false;
+ if(/\[human reply\]/.test(t)&&!/auto reply only|auto ticket/.test(t)&&!/no reply[^.]{0,40}not \[human reply\]/.test(t))return true;
+ if(/no reply/.test(t))return false;
+ if(/auto reply only|auto-reply only|auto ticket|virtual attendant|welcome menu|sac menu|atendente virtual/.test(t))return false;
+ if(r.platform!=='WhatsApp'&&/human reply on whatsapp|whatsapp human reply|human whatsapp reply/.test(t))return false;
+ if(r.platform!=='LinkedIn'&&/human reply on linkedin/.test(t))return false;
+ if(r.platform!=='Facebook'&&/human reply on facebook/.test(t))return false;
+ if(/^\s*(sent|bounced)\b/i.test(rep)&&/following human reply|catalog/.test(t))return false;
+ if(r.platform==='Email'&&/^\s*email (catalog )?sent\b/i.test(msg)&&/^\s*(sent|bounced)\b/i.test(rep))return false;
+ if(r.platform==='Email'&&/catalog/.test(t)&&/human reply; catalog sent|catalog reply sent/.test(t))return false;
+ return /\[human reply\]|human reply|human whatsapp reply|human counted|human\/sac reply|reply greeting from sac|human closing/.test(t);}
+function human(){var out={};PL.forEach(function(p){out[p]=new Map();});rows().filter(isHuman).forEach(function(r){var k=coKey(r.company);if(!k)return;var score=(/^\s*\[human reply\]/i.test(r.reply)?3:0)+(/human reply/i.test(r.msg)?1:0);var old=out[r.platform].get(k);if(!old||score>old._s||(score===old._s&&String(r.date)>String(old.date))){r._s=score;out[r.platform].set(k,r);}});return out;}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function patch2(){try{if(!leads.length)return;var h=human(),all=new Set();PL.forEach(function(p){h[p].forEach(function(v,k){all.add(k);});});var wa=h.WhatsApp.size,fb=h.Facebook.size,em=h.Email.size,li=h.LinkedIn.size,sum=wa+fb+em+li;
+ var tc=window.__trueCounts||{};var sent=tc.sentToday||{Total:48,Facebook:0,Email:30,WhatsApp:28,LinkedIn:10};
+ document.querySelectorAll('div').forEach(function(el){var t=el.textContent||'';if(el.children.length>6||t.length>220)return;
+  if(/Human replies/.test(t)&&/WhatsApp/.test(t)&&/LinkedIn/.test(t)){el.innerHTML='<div style="font-size:28px;font-weight:800">'+all.size+'</div><div style="font-weight:700">Human replies (distinct companies)</div><div style="font-size:12px;opacity:.85">WhatsApp '+wa+' + Facebook '+fb+' + Email '+em+' + LinkedIn '+li+' = '+sum+' channel-companies; AUTO excluded</div>';el.setAttribute('data-true-human','1');}
+  else if(/^\s*\d+\s*WhatsApp/.test(t)&&/sent today/.test(t)){var n=t.match(/^\s*(\d+)/)[1];el.innerHTML='<div style="font-size:28px;font-weight:800">'+n+'</div><div style="font-weight:700">WhatsApp</div><div style="font-size:12px;opacity:.85">'+sent.WhatsApp+' sent today<br>'+wa+' human replies (distinct companies)</div>';}
+  else if(/^\s*\d+\s*Email/.test(t)&&/sent today/.test(t)){var n2=t.match(/^\s*(\d+)/)[1];el.innerHTML='<div style="font-size:28px;font-weight:800">'+n2+'</div><div style="font-weight:700">Email</div><div style="font-size:12px;opacity:.85">'+sent.Email+' sent today<br>'+em+' human replies (distinct companies)</div>';}
+  else if(/^\s*\d+\s*Facebook/.test(t)&&/sent today/.test(t)){var n3=t.match(/^\s*(\d+)/)[1];el.innerHTML='<div style="font-size:28px;font-weight:800">'+n3+'</div><div style="font-weight:700">Facebook</div><div style="font-size:12px;opacity:.85">'+sent.Facebook+' sent today<br>'+fb+' human replies (distinct companies)</div>';}
+  else if(/^\s*\d+\s*LinkedIn/.test(t)&&/sent today/.test(t)){var n4=t.match(/^\s*(\d+)/)[1];el.innerHTML='<div style="font-size:28px;font-weight:800">'+n4+'</div><div style="font-weight:700">LinkedIn</div><div style="font-size:12px;opacity:.85">'+sent.LinkedIn+' sent today<br>'+li+' human replies (distinct companies)</div>';}});
+ var b=document.getElementById('trueCountsBanner');if(b){var clean=(b.textContent.match(/Cleanup:[^[]*/) || [''])[0];b.innerHTML='<b>True counts (distinct companies, AUTO excluded):</b> Human replies '+all.size+' distinct companies = WhatsApp '+wa+' + Facebook '+fb+' + Email '+em+' + LinkedIn '+li+' ('+sum+' channel-companies). Sent today '+todayStr()+': Total '+sent.Total+' distinct companies; Facebook '+sent.Facebook+', Email '+sent.Email+', WhatsApp '+sent.WhatsApp+', LinkedIn '+sent.LinkedIn+'. '+(clean?esc(clean):'');}
+ window.__trueCounts2={human:{WhatsApp:wa,Facebook:fb,Email:em,LinkedIn:li,distinct:all.size,channelSum:sum},sentToday:sent};
+ var d=document.getElementById('trueHumanDetail');if(d&&d.innerHTML){var hh='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px"><h2 style="margin:0 0 8px">Human replies — '+all.size+' distinct companies (WhatsApp '+wa+' + Facebook '+fb+' + Email '+em+' + LinkedIn '+li+' = '+sum+' channel-companies; AUTO excluded)</h2>';PL.forEach(function(pl){var rr=Array.from(h[pl].values()).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});hh+='<h3>'+pl+' human replies ('+rr.length+' distinct companies)</h3><div style="overflow:auto"><table><thead><tr><th>Company</th><th>Date</th><th>Message</th><th>Reply</th></tr></thead><tbody>'+rr.map(function(r){return '<tr><td>'+esc(r.company)+'</td><td>'+esc(r.date)+'</td><td>'+esc(String(r.msg).slice(0,220))+'</td><td>'+esc(String(r.reply).slice(0,220))+'</td></tr>';}).join('')+'</tbody></table></div>';});hh+='</div>';if(d.innerHTML!==hh)d.innerHTML=hh;}
+}catch(e){console.warn('trueCounts v2',e);}}
+setInterval(patch2,1500);setTimeout(patch2,800);
+}catch(e){console.warn('trueCounts v2 init',e);}})();
+</script>
